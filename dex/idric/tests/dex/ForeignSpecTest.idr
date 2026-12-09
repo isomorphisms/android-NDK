@@ -69,6 +69,26 @@ method_signature foreign = case foreign.operation of
 
 main : IO ()
 main = do
+  case parse_dex_foreign
+    "dex:static:Ljava/lang/Double;:parseDouble:(Ljava/lang/String;)D"
+    [CFString] CFDouble of
+    Left explanation => fail explanation
+    Right foreign => do
+      expect "parseDouble remains pure" (foreign.effect == PureForeign)
+      expect "parseDouble returns explicit binary64"
+        (foreign_target_result foreign == ExistingValue DoubleValue)
+  case parse_dex_foreign
+    "dex:static:Ljava/lang/Math;:pow:(DD)D"
+    [CFDouble, CFDouble] CFDouble of
+    Left explanation => fail explanation
+    Right foreign => expect "pow retains paired Double arguments"
+      (foreign_target_arguments foreign == [ExistingValue DoubleValue, ExistingValue DoubleValue])
+  expect_left "binary64 target rejects integral source"
+    (parse_dex_foreign "dex:static:Ljava/lang/Math;:sqrt:(D)D" [CFInt64] CFDouble)
+  expect_left "integral target rejects binary64 source"
+    (parse_dex_foreign "dex:static:Ljava/lang/Long;:signum:(J)I" [CFDouble] CFInt32)
+  expect_left "Float32 wire refuses a silently widened Double source"
+    (parse_dex_foreign "dex:static:Ljava/lang/Math;:sqrt:(F)F" [CFDouble] CFDouble)
   case calling_uid of
     Left explanation => fail explanation
     Right foreign => do
@@ -107,14 +127,42 @@ main = do
       [CFInt32]
       CFUnit)
 
-  expect_left "arrays are deliberately outside first slice"
+  case parse_dex_foreign
+    "dex:static:Lexample/Foo;:take:([D[I)V"
+    [CFUser (UN (Basic "Coefficients")) [], CFUser (UN (Basic "Exponents")) []]
+    CFUnit of
+    Left explanation => fail explanation
+    Right foreign => expect "primitive array references keep distinct descriptors"
+      (foreign_target_arguments foreign ==
+        [ReferenceValue (MkTypeReference "[D"), ReferenceValue (MkTypeReference "[I")])
+  expect_left "Float32 arrays remain outside the checked slice"
     (parse_dex_foreign
-      "dex:static:Lexample/Foo;:take:([I)V"
+      "dex:static:Lexample/Foo;:take:([F)V"
       [CFUser (UN (Basic "Array")) []]
       CFUnit)
+  expect_left "nested arrays remain outside the checked slice"
+    (parse_dex_foreign "dex:static:Lexample/Foo;:take:([[I)V"
+      [CFUser (UN (Basic "Array")) []] CFUnit)
+  case parse_dex_foreign "dex:static:Lexample/Foo;:take:([Ljava/lang/Object;)V"
+    [CFUser (UN (Basic "FormatArguments")) []] CFUnit of
+    Left explanation => fail explanation
+    Right foreign => expect "opaque SDK Object array retains its exact descriptor"
+      (foreign_target_arguments foreign ==
+        [ReferenceValue (MkTypeReference "[Ljava/lang/Object;")])
+  expect_left "other reference arrays remain outside the checked slice"
+    (parse_dex_foreign "dex:static:Lexample/Foo;:take:([Ljava/lang/String;)V"
+      [CFUser (UN (Basic "Array")) []] CFUnit)
+  expect_left "nested Object arrays remain outside the checked slice"
+    (parse_dex_foreign "dex:static:Lexample/Foo;:take:([[Ljava/lang/Object;)V"
+      [CFUser (UN (Basic "Array")) []] CFUnit)
 
   expect_left "declaring owner must be a class descriptor"
     (parse_dex_foreign "dex:static:I:hashCode:()I" [] CFInt32)
+  expect_left "primitive array value cannot be a declaring owner"
+    (parse_dex_foreign "dex:static:[I:hashCode:()I" [] CFInt32)
+  expect_left "primitive array value cannot be constructed with new-instance"
+    (parse_dex_foreign "dex:construct:[D:<init>:()V" [CFWorld]
+      (CFIORes (CFUser (UN (Basic "Array")) [])))
 
   expect_left "reference parameter rejects forbidden descriptor characters"
     (parse_dex_foreign

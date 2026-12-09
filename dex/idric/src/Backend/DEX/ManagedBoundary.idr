@@ -2,6 +2,9 @@ module Backend.DEX.ManagedBoundary
 
 import Backend.DEX.Foreign
 import Backend.DEX.IR
+import Backend.DEX.ReferenceNull
+import Backend.DEX.ManagedRunnable
+import Backend.DEX.ManagedExceptions
 import Data.List
 
 %default covering
@@ -13,6 +16,14 @@ object_value = ExistingValue ObjectValue
 private
 number_type : TypeReference
 number_type = MkTypeReference "Ljava/math/BigInteger;"
+
+private
+binary64_type : TypeReference
+binary64_type = MkTypeReference "Ljava/lang/Double;"
+
+private
+binary32_type : TypeReference
+binary32_type = MkTypeReference "Ljava/lang/Float;"
 
 private
 generated_type : TypeReference
@@ -43,6 +54,12 @@ to_managed (ExistingValue BooleanValue) source destination =
 to_managed LongValue source destination = Right
   [call InvokeStatic number_type "valueOf" [LongValue]
     (ReferenceValue number_type) [source] (Just destination)]
+to_managed (ExistingValue DoubleValue) source destination = Right
+  [call InvokeStatic binary64_type "valueOf" [ExistingValue DoubleValue]
+    (ReferenceValue binary64_type) [source] (Just destination)]
+to_managed (ExistingValue FloatValue) source destination = Right
+  [call InvokeStatic binary32_type "valueOf" [ExistingValue FloatValue]
+    (ReferenceValue binary32_type) [source] (Just destination)]
 to_managed (ExistingValue TextValue) source destination = Right
   [MoveObject destination source, CheckCast destination (MkTypeReference "Ljava/lang/String;")]
 to_managed (ExistingValue ObjectValue) source destination = Right [MoveObject destination source]
@@ -62,6 +79,18 @@ from_managed (ExistingValue BooleanValue) source destination =
 from_managed LongValue source destination = Right
   [call InvokeStatic generated_type "__idricLongExact" [object_value]
     LongValue [source] (Just destination)]
+from_managed (ExistingValue DoubleValue) source destination = Right
+  [ MoveObject (MkRegister 8) source
+  , CheckCast (MkRegister 8) binary64_type
+  , call InvokeVirtual binary64_type "doubleValue" [] (ExistingValue DoubleValue)
+      [MkRegister 8] (Just destination)
+  ]
+from_managed (ExistingValue FloatValue) source destination = Right
+  [ MoveObject (MkRegister 8) source
+  , CheckCast (MkRegister 8) binary32_type
+  , call InvokeVirtual binary32_type "floatValue" [] (ExistingValue FloatValue)
+      [MkRegister 8] (Just destination)
+  ]
 from_managed (ExistingValue TextValue) source destination = Right
   [MoveObject destination source, CheckCast destination (MkTypeReference "Ljava/lang/String;")]
 from_managed (ExistingValue ObjectValue) source destination = Right [MoveObject destination source]
@@ -73,6 +102,7 @@ from_managed type _ _ = Left ("Managed export cannot return platform value " ++ 
 private
 value_width : FrameworkValueType -> Int
 value_width LongValue = 2
+value_width (ExistingValue DoubleValue) = 2
 value_width _ = 1
 
 private
@@ -99,8 +129,10 @@ private
 return_value : FrameworkValueType -> Register -> Instruction
 return_value VoidValue _ = ReturnVoid
 return_value LongValue source = ReturnWide source
+return_value (ExistingValue DoubleValue) source = ReturnWide source
 return_value (ExistingValue IntegerValue) source = ReturnInteger source
 return_value (ExistingValue BooleanValue) source = ReturnInteger source
+return_value (ExistingValue FloatValue) source = ReturnInteger source
 return_value _ source = ReturnObject source
 
 -- The public signature stays scalar/opaque. ArrayList nodes and BigInteger
@@ -152,6 +184,14 @@ managed_export_bridge effect exported checked arguments result =
 -- has independently checked that every opaque source domain is external.
 public export
 managed_foreign_bridge : String -> DEXForeign -> Either String MethodPlan
+managed_foreign_bridge method (DeclareDEXForeign PrimitiveIOForeign ManagedRunnableCapture _ _) =
+  Right (managed_runnable_factory method)
+managed_foreign_bridge method (DeclareDEXForeign PrimitiveIOForeign ManagedCatchIOUnit _ _) =
+  Right (managed_catch_io_unit method)
+managed_foreign_bridge method (DeclareDEXForeign PrimitiveIOForeign ManagedFinallyIOUnit _ _) =
+  Right (managed_finally_io_unit method)
+managed_foreign_bridge method (DeclareDEXForeign PrimitiveIOForeign ManagedThrowThrowable _ _) =
+  Right (managed_throw_throwable method)
 managed_foreign_bridge method foreign = do
   let arguments = foreign_target_arguments foreign
   let count : Int = cast (length arguments) + if foreign.effect == PrimitiveIOForeign then 1 else 0
@@ -168,6 +208,16 @@ managed_foreign_bridge method foreign = do
       [ NewObject (MkRegister 0) target.owner
       , InvokeMethod (Invoke InvokeDirect target (MkRegister 0 :: registers) Nothing)
       ]
+    Float32Arithmetic operation => case registers of
+      [left, right] => Right [Binary32Binary operation (MkRegister 0) left right]
+      _ => Left "Managed checked Float32 arithmetic requires exactly two arguments"
+    ManagedRunnableCapture => Left "Captured Runnable requires the checked effectful factory"
+    ManagedCatchIOUnit => Left "Checked catch requires the checked effectful action bridge"
+    ManagedFinallyIOUnit => Left "Checked finally requires the checked effectful action bridge"
+    ManagedThrowThrowable => Left "Checked throw requires the checked effectful action bridge"
+    CheckedReferenceNull => case registers of
+      [input] => Right (reference_null_instructions input (MkRegister 0) (MkLabel 0) (MkLabel 1))
+      _ => Left "Managed checked reference null test requires exactly one argument"
   completed <- to_managed (foreign_target_result foreign) (MkRegister 0) (MkRegister 16)
   Right (MkMethodPlan "checked managed framework declaration" method count
     (replicate (cast count) object_value) object_value (64 + count)

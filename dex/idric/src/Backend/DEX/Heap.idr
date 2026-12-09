@@ -1,8 +1,10 @@
 module Backend.DEX.Heap
 
 import Backend.DEX.IR
+import Backend.DEX.Binary64
 import Backend.DEX.NativeContract
 import Backend.DEX.ValueLayout
+import Backend.DEX.ManagedIORef
 import Compiler.ANF
 import Core.CompileExpr
 import Core.Name
@@ -34,6 +36,14 @@ node_type = managed_node_type
 private
 number_type : TypeReference
 number_type = MkTypeReference "Ljava/math/BigInteger;"
+
+private
+binary64_type : TypeReference
+binary64_type = MkTypeReference "Ljava/lang/Double;"
+
+private
+binary64_value : FrameworkValueType
+binary64_value = ExistingValue DoubleValue
 
 private
 generated_type : TypeReference
@@ -109,6 +119,21 @@ number_literal destination digits =
   ]
 
 private
+box_binary64 : Register -> Register -> List Instruction
+box_binary64 destination source =
+  [call InvokeStatic binary64_type "valueOf" [binary64_value]
+    (ReferenceValue binary64_type) [source] (Just destination)]
+
+private
+unbox_binary64 : Register -> Register -> List Instruction
+unbox_binary64 destination source =
+  [ MoveObject (register 8) source
+  , CheckCast (register 8) binary64_type
+  , call InvokeVirtual binary64_type "doubleValue" [] binary64_value
+      [register 8] (Just destination)
+  ]
+
+private
 box_int : Register -> Register -> List Instruction
 box_int destination source =
   [ IntToLong (register 2) source
@@ -165,6 +190,9 @@ literal destination (B8 value) = Right (number_literal destination (show value))
 literal destination (B16 value) = Right (number_literal destination (show value))
 literal destination (B32 value) = Right (number_literal destination (show value))
 literal destination (B64 value) = Right (number_literal destination (show value))
+literal destination (Db value) = do
+  bits <- binary64_literal_bits value
+  Right (Binary64Constant (register 2) bits :: box_binary64 destination (register 2))
 literal destination WorldVal = Right [NullReference destination]
 literal destination constant = Left ("Managed DEX unsupported literal " ++ show constant)
 
@@ -236,8 +264,52 @@ comparison (GT type) = Just (GreaterThanInteger, type)
 comparison _ = Nothing
 
 private
+binary64_arithmetic : Binary64Operation -> Register -> Register -> Register ->
+                      HeapState -> Either String HeapState
+binary64_arithmetic operation destination left right state =
+  Right (emit (unbox_binary64 (register 2) left ++
+    unbox_binary64 (register 4) right ++
+    [Binary64Binary operation (register 2) (register 2) (register 4)] ++
+    box_binary64 destination (register 2)) state)
+
+private
+binary64_comparison : IntegerCondition -> Binary64NaNBias -> Register -> Register -> Register ->
+                      HeapState -> Either String HeapState
+binary64_comparison condition bias destination left right state =
+  let (yes, after_yes) = fresh_label state
+      (done, after_done) = fresh_label after_yes in
+  Right (emit (unbox_binary64 (register 2) left ++
+    unbox_binary64 (register 4) right ++
+    [ CompareBinary64 bias (register 0) (register 2) (register 4)
+    , IntegerConstant (register 1) 0
+    , IntegerBranch condition (register 0) (register 1) yes
+    ] ++ number_literal destination "0" ++ [Goto done, Mark yes] ++
+    number_literal destination "1" ++ [Mark done]) after_done)
+
+private
 primitive : Register -> PrimFn arity -> Vect arity Register -> HeapState -> Either String HeapState
 primitive destination BelieveMe [_, _, value] state = Right (emit [MoveObject destination value] state)
+primitive destination (Add DoubleType) [left, right] state =
+  binary64_arithmetic AddBinary64 destination left right state
+primitive destination (Sub DoubleType) [left, right] state =
+  binary64_arithmetic SubtractBinary64 destination left right state
+primitive destination (Mul DoubleType) [left, right] state =
+  binary64_arithmetic MultiplyBinary64 destination left right state
+primitive destination (Div DoubleType) [left, right] state =
+  binary64_arithmetic DivideBinary64 destination left right state
+primitive destination (Neg DoubleType) [value] state =
+  Right (emit (unbox_binary64 (register 2) value ++
+    [NegateBinary64 (register 2) (register 2)] ++ box_binary64 destination (register 2)) state)
+primitive destination (LT DoubleType) [left, right] state =
+  binary64_comparison LessThanInteger NaNHigh destination left right state
+primitive destination (LTE DoubleType) [left, right] state =
+  binary64_comparison LessEqualInteger NaNHigh destination left right state
+primitive destination (EQ DoubleType) [left, right] state =
+  binary64_comparison EqualInteger NaNLow destination left right state
+primitive destination (GTE DoubleType) [left, right] state =
+  binary64_comparison GreaterEqualInteger NaNLow destination left right state
+primitive destination (GT DoubleType) [left, right] state =
+  binary64_comparison GreaterThanInteger NaNLow destination left right state
 primitive destination Crash [_, message] state = Right (emit
   [NullReference (register 0), MoveObject (register 1) message
   , CheckCast (register 1) (MkTypeReference "Ljava/lang/String;")
@@ -317,6 +389,15 @@ primitive destination (Cast StringType to) [value] state = do
     -- Managed helper calls have the erased Object ABI. ART must see the
     -- numeric representation checked before any fixed-width BigInteger call.
     , CheckCast destination number_type] ++ restored) state)
+-- The actual polynomial exponent is signed Int32. Validate that managed
+-- representation before using DEX's exact signed int-to-double conversion;
+-- carrying the BigInteger reference through this cast would be invalid.
+primitive destination (Cast Int32Type DoubleType) [value] state =
+  Right (emit (unbox_int (register 0) value ++
+    [SignedIntToBinary64 (register 2) (register 0)] ++
+    box_binary64 destination (register 2)) state)
+primitive destination (Cast from DoubleType) [value] state =
+  Left ("Managed DEX unsupported binary64 cast from " ++ show from)
 primitive destination (Cast from to) [value] state = do
   if from == IntegerType || from == CharType || isJust (integer_width from)
     then Right () else Left ("Managed DEX unsupported numeric cast from " ++ show from)
@@ -453,6 +534,24 @@ mutual
     Administrative_Normal_Form_Primitive_Operation _ Nothing operation arguments => do
       inputs <- traverse (\value => argument value state) arguments
       primitive destination operation inputs state
+    Administrative_Normal_Form_External_Primitive _ Nothing name arguments => do
+      (operation, values) <- checked_ioref_arguments name arguments
+      inputs <- traverse (\value => argument value state) values
+      case (operation, inputs) of
+        (NewCell, [value, world]) => do
+          instructions <- make_node destination managed_ioref_layout [value]
+          Right (emit instructions state)
+        (ReadCell, [cell, world]) =>
+          Right (emit (node_get destination cell 1) state)
+        (WriteCell, [cell, value, world]) => Right (emit
+          [ MoveObject (register 5) cell
+          , CheckCast (register 5) node_type
+          , IntegerConstant (register 6) 1
+          , call InvokeVirtual node_type "set" [integer_value, object_value]
+              object_value [register 5, register 6, value] Nothing
+          , NullReference destination
+          ] state)
+        _ => Left "Managed DEX IORef arguments disagree with checked primitive"
     Administrative_Normal_Form_Binding _ variable value body => do
       if in_tail && returns_bound_variable variable body
         then lower True destination value state
@@ -1030,6 +1129,8 @@ native_contract service = service.boundary_contract
 private
 check_native_string : NativeBoundaryContract -> Register -> String -> List Instruction
 check_native_string LegacyUnqualifiedNativeBoundary value description = []
+check_native_string SynchronousCopiedInputArrayNativeBoundary value description = []
+check_native_string SynchronousOutputIntArrayNativeBoundary value description = []
 check_native_string SynchronousBorrowedNonNullNativeBoundary value description =
   [ TextConstant (register 1) description
   , call InvokeStatic (MkTypeReference "Ljava/util/Objects;") "requireNonNull"
@@ -1046,6 +1147,40 @@ native_argument contract CFString (ExistingValue TextValue) source destination =
 native_argument contract CFInt (ExistingValue IntegerValue) source destination = Right (unbox_int destination source)
 native_argument contract CFInt LongValue source destination = Right
   [call InvokeStatic generated_type "__idricLongExact" [object_value] LongValue [source] (Just destination)]
+native_argument SynchronousBorrowedNonNullNativeBoundary CFInt32 (ExistingValue IntegerValue) source destination =
+  Right (unbox_int destination source)
+native_argument SynchronousBorrowedNonNullNativeBoundary CFInt64 LongValue source destination = Right
+  [call InvokeStatic generated_type "__idricLongExact" [object_value] LongValue [source] (Just destination)]
+native_argument SynchronousCopiedInputArrayNativeBoundary CFInt32 (ExistingValue IntegerValue) source destination =
+  Right (unbox_int destination source)
+native_argument SynchronousCopiedInputArrayNativeBoundary CFInt64 LongValue source destination = Right
+  [call InvokeStatic generated_type "__idricLongExact" [object_value] LongValue [source] (Just destination)]
+native_argument SynchronousOutputIntArrayNativeBoundary CFInt32 (ExistingValue IntegerValue) source destination =
+  Right (unbox_int destination source)
+native_argument SynchronousOutputIntArrayNativeBoundary CFInt64 LongValue source destination = Right
+  [call InvokeStatic generated_type "__idricLongExact" [object_value] LongValue [source] (Just destination)]
+native_argument SynchronousOutputIntArrayNativeBoundary CFDouble (ExistingValue DoubleValue) source destination =
+  Right (unbox_binary64 destination source)
+native_argument SynchronousOutputIntArrayNativeBoundary (CFUser _ []) (ReferenceValue descriptor) source destination =
+  if descriptor.descriptor == "[I" then Right
+    [ MoveObject destination source
+    , CheckCast destination descriptor
+    , TextConstant (register 1) "JNI synchronous output-array contract rejects null output array"
+    , call InvokeStatic (MkTypeReference "Ljava/util/Objects;") "requireNonNull"
+        [object_value, text_value] object_value [destination, register 1] (Just destination)
+    , CheckCast destination descriptor
+    ]
+  else Left "Managed JNI output reference must be [I"
+native_argument SynchronousCopiedInputArrayNativeBoundary (CFUser _ []) target@(ReferenceValue descriptor) source destination =
+  if copied_input_array target then Right
+    [ MoveObject destination source
+    , CheckCast destination descriptor
+    , TextConstant (register 1) "JNI copy-input-array contract rejects null input array"
+    , call InvokeStatic (MkTypeReference "Ljava/util/Objects;") "requireNonNull"
+        [object_value, text_value] object_value [destination, register 1] (Just destination)
+    , CheckCast destination descriptor
+    ]
+  else Left "Managed JNI copied reference must be [D or [I"
 native_argument contract source_type target_type source destination =
   Left ("Managed JNI argument cannot cross from " ++ show source_type ++ " to " ++ show target_type)
 
@@ -1055,7 +1190,9 @@ native_arguments : NativeBoundaryContract -> List CFType -> List FrameworkValueT
 native_arguments contract [] [] source target = Right ([], [])
 native_arguments contract (source_type :: sources) (target_type :: targets) source target = do
   current <- native_argument contract source_type target_type (register source) (register target)
-  let width : Int = if target_type == LongValue then 2 else 1
+  let width : Int = case register_width target_type of
+        Just RegisterPair => 2
+        _ => 1
   (more, registers) <- native_arguments contract sources targets (source + 1) (target + width)
   Right (current ++ more, register target :: registers)
 native_arguments _ _ _ _ _ = Left "Managed JNI argument count differs from checked source declaration"
@@ -1066,20 +1203,35 @@ heap_foreign_linked services method definition@(Make_Administrative_Normal_Form_
   case filter (\service => elem service.convention conventions) services of
     [] => heap_foreign method definition
     [service] => do
+      _ <- native_source_reference_constraints service.boundary_contract
+        service.argument_types service.result_type arguments result
       ordinary <- case reverse arguments of
         CFWorld :: rest => Right (reverse rest)
         _ => Left "Managed JNI requires checked PrimIO with a trailing World token"
       source_result <- the (Either String CFType) $ case result of
         CFIORes value => Right value
         _ => Left "Managed JNI requires a checked PrimIO result"
-      let native_words : Int = sum (map (\type => if type == LongValue then 2 else 1) service.argument_types)
+      let native_words : Int = sum (map (\type => case register_width type of
+            Just RegisterPair => 2
+            _ => 1) service.argument_types)
       let parameter_start : Int = max 64 (24 + native_words)
       (prepared, registers) <- native_arguments (native_contract service) ordinary service.argument_types parameter_start 24
       completed <- the (Either String (List Instruction)) $ case (source_result, service.result_type) of
         (CFInt, ExistingValue IntegerValue) => Right (box_int (register 16) (register 0))
+        (CFInt32, ExistingValue IntegerValue) =>
+          if service.boundary_contract == SynchronousBorrowedNonNullNativeBoundary ||
+             service.boundary_contract == SynchronousOutputIntArrayNativeBoundary
+            then Right (box_int (register 16) (register 0))
+            else Left "Managed JNI typed Int32 result requires the explicit synchronous scalar contract"
         (CFInt, LongValue) => Right
           [call InvokeStatic number_type "valueOf" [LongValue] (ReferenceValue number_type)
             [register 0] (Just (register 16))]
+        (CFInt64, LongValue) =>
+          if service.boundary_contract == SynchronousCopiedInputArrayNativeBoundary ||
+             service.boundary_contract == SynchronousBorrowedNonNullNativeBoundary then Right
+            [call InvokeStatic number_type "valueOf" [LongValue] (ReferenceValue number_type)
+              [register 0] (Just (register 16))]
+          else Left "Managed JNI typed Int64 result requires an explicit synchronous contract"
         (CFString, ExistingValue TextValue) => Right
           ([MoveObject (register 16) (register 0)] ++
            check_native_string (native_contract service) (register 16) "JNI contract rejects null String result")
@@ -1106,6 +1258,15 @@ heap_native_loader property = MkBoundMethodPlan "explicit JNI library path prope
   , call InvokeStatic (MkTypeReference "Ljava/lang/System;") "getProperty" [text_value]
       text_value [register 0] (Just (register 0))
   , call InvokeStatic (MkTypeReference "Ljava/lang/System;") "load" [text_value]
+      VoidValue [register 0] Nothing
+  , ReturnVoid] ClassInitializerMethod
+
+public export
+heap_named_native_loader : String -> MethodPlan
+heap_named_native_loader name = MkBoundMethodPlan "explicit JNI logical library name" "<clinit>"
+  0 [] VoidValue 1
+  [TextConstant (register 0) name
+  , call InvokeStatic (MkTypeReference "Ljava/lang/System;") "loadLibrary" [text_value]
       VoidValue [register 0] Nothing
   , ReturnVoid] ClassInitializerMethod
 
