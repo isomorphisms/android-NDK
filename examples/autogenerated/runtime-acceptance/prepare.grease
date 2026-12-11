@@ -33,6 +33,12 @@ for name in plain values arguments tails {
 if rg -n '__idric_arguments|__idricArgCount|__idricArg\(|__idricApply' "$evidence/plain/decoded" { echo 'FAIL unused runtime retained in plain output' >&2; exit 1 }
 rg -F '__idricApply' "$evidence/values/decoded/Idric/Generated.smali"
 rg -F '__idricArgCount' "$evidence/arguments/decoded/Idric/Generated.smali"
+for field in ZERO ONE TEN {
+  rg "^[[:space:]]+sget-object v[0-9]+, Ljava/math/BigInteger;->${field}:Ljava/math/BigInteger;\$" "$evidence/arguments/decoded/Idric/Generated.smali"
+}
+if rg -U 'new-instance v[0-9]+, Ljava/math/BigInteger;\s+const-string(/jumbo)? v[0-9]+, "(0|1|10)"\s+invoke-direct' "$evidence/arguments/decoded/Idric/Generated.smali" {
+  echo 'FAIL constructed a shared BigInteger literal from decimal text' >&2; exit 1
+}
 mkdir -p "$evidence/mutant-source"
 sed 's/plain-output-ok/plain-output-wrong/' "$source/PlainOutput.idric" > "$evidence/mutant-source/PlainOutput.idric"
 compile "$evidence/mutant-source" "$evidence/mutant-source/PlainOutput.idric" plain "$evidence/mutant"
