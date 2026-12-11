@@ -6,6 +6,7 @@
 - `PlainOutput.main : IO ()` writes one exact line without requesting process arguments or closures.
 - `ClosuresAndRecords.Message` carries Text and List Text. `decorate : Text → Text → Text` creates a reusable partial application. `display : (Text → Text) → List Text → IO ()` applies it in source order.
 - `Arguments.main : IO ()` obtains List Text arguments and prints a separately specified byte sequence, including a non-BMP Unicode value.
+- In the integer-literals argument mode, `selected_literal : Text → Integer` picks a literal for each runtime-supplied name. The DEX must load 0, 1 and 10 from their immutable BigInteger fields. The ART observer checks these values alongside signed neighbors and an integer beyond 64 bits.
 - `Unsupported.main : IO ()` calls a deliberately unavailable checked native declaration. Compilation must fail without publishing DEX.
 - The sibling tail-call fixture supplies runtime-derived million-step self/mutual recursion, swapping, nested invocation and effect-order observations.
 - Expected stdout is maintained in the observer, never derived from compiler plans or candidate output.

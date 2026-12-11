@@ -23,6 +23,9 @@ cmp "$evidence/values.expected" "$evidence/values.actual"
 timeout 45 "$adb" -s "$serial" shell -T 'dalvikvm -cp /data/local/tmp/idric-runtime-repair/arguments.dex Idric.Generated "two words" "A😀é" ""' > "$evidence/arguments.actual" 2> "$evidence/arguments.stderr"
 printf '%s\n' arg:arguments 'arg:two words' 'arg:A😀é' arg: > "$evidence/arguments.expected"
 cmp "$evidence/arguments.expected" "$evidence/arguments.actual"
+timeout 45 "$adb" -s "$serial" shell -T 'dalvikvm -cp /data/local/tmp/idric-runtime-repair/arguments.dex Idric.Generated integer-literals ten below-zero zero above-one one below-ten wide above-ten ten' > "$evidence/literals.actual" 2> "$evidence/literals.stderr"
+printf '%s\n' 10 -1 0 2 1 9 18446744073709551617 11 10 > "$evidence/literals.expected"
+cmp "$evidence/literals.expected" "$evidence/literals.actual"
 timeout 180 "$adb" -s "$serial" shell -T 'dalvikvm -cp /data/local/tmp/idric-runtime-repair/tails.dex Idric.Generated' > "$evidence/tails.actual" 2> "$evidence/tails.stderr"
 printf '%s\n' self=1000000 mutual=7 swap=right wide=1000078 varying=1000009 before nested=75 after > "$evidence/tails.expected"
 cmp "$evidence/tails.expected" "$evidence/tails.actual"
@@ -37,5 +40,5 @@ for name in plain values arguments tails {
   cmp "$input/$name/$name.dex" "$evidence/$name.received.dex"
 }
 cp "$input/source-revision.txt" "$evidence/source-revision.txt"
-printf 'plain_output_ART\tPASS\nreused_closures_records_lists_ART\tPASS\nUnicode_arguments_ART\tPASS\nmillion_step_self_and_mutual_ART\tPASS\nargument_swap_ART\tPASS\nthirteen_arguments_ART\tPASS\nnested_invocation_effect_order_ART\tPASS\nsource_mutant_ART\tREJECTED\nphysical_A1\tNOT_RUN\nphysical_C67\tNOT_RUN\n' > "$evidence/art-receipt.tsv"
+printf 'plain_output_ART\tPASS\nreused_closures_records_lists_ART\tPASS\nUnicode_arguments_ART\tPASS\nmanaged_integer_literals_ART\tPASS\nmillion_step_self_and_mutual_ART\tPASS\nargument_swap_ART\tPASS\nthirteen_arguments_ART\tPASS\nnested_invocation_effect_order_ART\tPASS\nsource_mutant_ART\tREJECTED\nphysical_A1\tNOT_RUN\nphysical_C67\tNOT_RUN\n' > "$evidence/art-receipt.tsv"
 printf '\033[32mPASS\033[0m checked runtime repair observations on emulator ART\n'
