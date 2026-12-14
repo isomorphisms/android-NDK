@@ -9,6 +9,26 @@ display (value :: rest) = do
   putStrLn ("arg:" ++ value)
   display rest
 
+selected_literal : Text → Integer
+selected_literal "zero" = 0
+selected_literal "one" = 1
+selected_literal "ten" = 10
+selected_literal "below-zero" = -1
+selected_literal "above-one" = 2
+selected_literal "below-ten" = 9
+selected_literal "above-ten" = 11
+selected_literal _ = 18446744073709551617
+
+display_literals : List Text → IO ()
+display_literals [] = pure ()
+display_literals (name :: rest) = do
+  putStrLn (cast (selected_literal name))
+  display_literals rest
+
 %export "dex:runtime_arguments"
 main : IO ()
-main = getArgs >>= display
+main = do
+  arguments ← getArgs
+  case arguments of
+    _ :: "integer-literals" :: names ⇒ display_literals names
+    _ ⇒ display arguments

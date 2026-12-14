@@ -110,7 +110,15 @@ argument (Administrative_Normal_Form_Local_Variable variable) state = local vari
 argument Administrative_Normal_Form_Erased_Variable state = Right (register 15)
 
 private
+number_field : Register -> String -> List Instruction
+number_field destination field =
+  [StaticGetObject destination (MkFieldReference number_type field (ReferenceValue number_type))]
+
+private
 number_literal : Register -> String -> List Instruction
+number_literal destination "0" = number_field destination "ZERO"
+number_literal destination "1" = number_field destination "ONE"
+number_literal destination "10" = number_field destination "TEN"
 number_literal destination digits =
   [ NewObject destination number_type
   , TextConstant (register 0) digits

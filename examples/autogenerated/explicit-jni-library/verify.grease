@@ -27,7 +27,7 @@ setglobal ENV.CHEZ = "$frontend/_/.tools/bin/scheme"
 mkdir -p "$output/headers" "$output/named" "$output/repeat" "$output/property" "$output/changed" "$output/maps"
 git -C "$repository" rev-parse HEAD > "$output/source-revision.txt"
 sha256sum "$driver" "$source/LibraryIdentity.idric" "$source/LibraryHeaderChecks.idric" \
-  "$source/library.tsv" "$source/property.tsv" "$source/property-baseline.sha256" \
+  "$source/library.tsv" "$source/property.tsv" "$source/property-baseline.sha256" "$source/property-managed.sha256" \
   "$source/verify.grease" \
   "$backend_ttc/2025081600/Backend/DEX/NativeContract.ttc" \
   > "$output/inputs.sha256"
@@ -70,7 +70,9 @@ emit "$source/property.tsv" "$output/property"
 rg -F 'Ljava/lang/System;->getProperty(Ljava/lang/String;)Ljava/lang/String;' "$output/property/initializer.smali"
 rg -F 'Ljava/lang/System;->load(Ljava/lang/String;)V' "$output/property/initializer.smali"
 cd "$output"
-sha256sum -c "$source/property-baseline.sha256"
+# Keep the original loader and checked program byte-identical. The two zero
+# constructions in runtime helpers now read BigInteger.ZERO (v2 and v5).
+sha256sum -c "$source/property-managed.sha256"
 cd "$repository"
 sed 's/^library contract$/library other_contract/' "$source/library.tsv" > "$output/maps/changed.tsv"
 emit "$output/maps/changed.tsv" "$output/changed"
@@ -108,5 +110,5 @@ refuse same-line 'library contract library_property contract.library' 'JNI map r
 refuse unknown 'native_library contract' 'JNI map requires exactly one'
 sha256sum "$output/named/candidate.dex" "$output/repeat/candidate.dex" \
   "$output/property/candidate.dex" "$output/changed/candidate.dex" > "$output/candidates.sha256"
-printf 'checked_named_library_source\tPASS\nindependent_initializer_decode\tPASS\ndeterministic_repeat\tPASS\nproperty_old_bytes\tPASS\nmalformed_duplicate_headers\tREFUSED\nchanged_logical_name\tCHANGED_CANDIDATE\nAPK_ART_load\tNOT_RUN\nphysical_devices\tNOT_RUN\n' > "$output/result.tsv"
+printf 'checked_named_library_source\tPASS\nindependent_initializer_decode\tPASS\ndeterministic_repeat\tPASS\nproperty_initializer_unchanged\tPASS\nproperty_checked_anf_unchanged\tPASS\nproperty_managed_dex\tPASS\nmalformed_duplicate_headers\tREFUSED\nchanged_logical_name\tCHANGED_CANDIDATE\nAPK_ART_load\tNOT_RUN\nphysical_devices\tNOT_RUN\n' > "$output/result.tsv"
 printf '\033[32mPASS\033[0m explicit JNI logical-name loading; APK and target loading separate\n'
