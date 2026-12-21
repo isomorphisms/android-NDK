@@ -15,7 +15,48 @@ signed_byte supplied = cast (cast {to = Int8} supplied)
 unsigned_byte : Text → Int32
 unsigned_byte supplied = cast (cast {to = Bits8} supplied)
 
+-- Text exposes each source-width value without an unsigned foreign ABI.
+%export "dex:signed_16_text"
+signed_16_text : Text → Text
+signed_16_text supplied = show (cast {to = Int16} supplied)
+
+%export "dex:unsigned_16_text"
+unsigned_16_text : Text → Text
+unsigned_16_text supplied = show (cast {to = Bits16} supplied)
+
+%export "dex:signed_32_text"
+signed_32_text : Text → Text
+signed_32_text supplied = show (cast {to = Int32} supplied)
+
+%export "dex:unsigned_32_text"
+unsigned_32_text : Text → Text
+unsigned_32_text supplied = show (cast {to = Bits32} supplied)
+
+%export "dex:signed_64_text"
+signed_64_text : Text → Text
+signed_64_text supplied = show (cast {to = Int64} supplied)
+
+%export "dex:unsigned_64_text"
+unsigned_64_text : Text → Text
+unsigned_64_text supplied = show (cast {to = Bits64} supplied)
+
+-- Host-reference selection is deliberately outside the exported DEX graph.
+-- Ordinary command arguments retain the original integer_text behavior.
+reference_value : Text → Text → Text
+reference_value "integer_text" supplied = integer_text supplied
+reference_value "signed_byte" supplied = show (signed_byte supplied)
+reference_value "unsigned_byte" supplied = show (unsigned_byte supplied)
+reference_value "signed_16_text" supplied = signed_16_text supplied
+reference_value "unsigned_16_text" supplied = unsigned_16_text supplied
+reference_value "signed_32_text" supplied = signed_32_text supplied
+reference_value "unsigned_32_text" supplied = unsigned_32_text supplied
+reference_value "signed_64_text" supplied = signed_64_text supplied
+reference_value "unsigned_64_text" supplied = unsigned_64_text supplied
+reference_value _ _ = "unknown-reference-operation"
+
 main : IO ()
 main = do
   arguments ← getArgs
-  traverse_ (putStrLn . integer_text) (drop 1 arguments)
+  case drop 1 arguments of
+    ["--reference", operation, supplied] ⇒ putStrLn (reference_value operation supplied)
+    supplied ⇒ traverse_ (putStrLn . integer_text) supplied

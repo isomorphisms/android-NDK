@@ -51,3 +51,57 @@ The Text numeric lowering now checks the helper's erased result as
 `BigInteger` before applying the shared width rules, matching other managed
 numeric boundaries. Generation and decode are rechecked locally; fresh ART
 execution is required before claiming runtime qualification of this repair.
+
+## Direct numeric acceptance extension
+
+The existing three exports remain the candidate boundary. Additional
+`Text → Text` exports show the result of direct Text casts to signed and unsigned
+16-, 32- and 64-bit integers. Text renders the source value without introducing
+an unsigned JNI/Java ABI. The byte exports still return `Int32`, so acceptance
+must execute the fixed-width helper calls that previously failed verification.
+
+`cases.tsv` owns the independent literal expectations. `oracle.md` records
+their source-semantic basis. `value` rows require exact text equality;
+`throws` rows identify deliberately unsupported forms or inexact overflow,
+not successful numeric conversion. Malformed text must still produce zero.
+Parsing, truncation toward zero, and source-width wrapping are separate
+invariants. No expected value is calculated by the DEX producer.
+
+`prepare.grease` builds this checked fixture, an identical repeat, and two
+changed-source controls: a constant-zero integer result and unsigned wrapping
+in the signed-byte export. It separately builds the pinned frontend's host
+reference and compares the ordinary value rows. Unsupported-form exceptions
+belong to the bounded DEX contract and are not assertions that Chez must throw
+the same Java exception. Baksmali decodes every candidate independently;
+Smali assembles only the separate observer.
+
+`observe.grease` requires the declared API29 or API34 x86_64 emulator and checks
+transported bytes before execution. The same observer and manifest run against
+the positive candidate and both compiled controls in separate ART processes.
+Only each control's intended assertion failure qualifies its rejection.
+Verifier errors, linkage errors, missing observations and timeouts fail the
+lane. Receipts distinguish source generation, decoding, host reference, ART,
+and installed IB acceptance. No full application or physical-device claim is
+made by this fixture.
+
+The scripts refuse stale output directories and record source revisions,
+uncommitted diffs, input hashes, compiler hashes and device identity. Successful
+host preparation always records ART as `NOT_RUN`; only completed runtime
+observation can produce the separate ART receipt.
+
+`self-test.grease` exercises the captured-log checker on synthetic host files,
+including the old failure shape (exit 137 plus `VerifyError`), missing cases,
+false final markers, wrong mutant values and unrelated diagnostics. Its receipt
+always says `ART NOT_RUN` and `compiled_mutant_execution NOT_RUN`. It cannot
+qualify a candidate.
+
+The broader independent cases expose a remaining source-level discrepancy in
+the existing helper: its unsupported-notation regular expression also matches
+malformed `83invalid`, `1@bogus` and `1.0|junk`, whereas the pinned
+frontend reference returns zero. The table retains those zero expectations,
+including malformed input through signed-byte and unsigned-64 conversions.
+This test extension does not change the compiler parser to make the table
+green. Target behavior for those cases must be observed and any repair
+qualified separately. Complete integer, fraction, exponent, ratio and width
+groups precede malformed cases, so a malformed-input failure does not prevent
+the earlier fixed-width regression paths from being exercised.

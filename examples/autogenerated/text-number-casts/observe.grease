@@ -1,0 +1,94 @@
+#!/usr/bin/env grease
+set -eu -o pipefail
+if (len(ARGV) !== 5) {
+  echo 'usage: grease observe.grease ADB SERIAL EXPECTED_API INPUT FRESH_EVIDENCE' >&2
+  exit 2
+}
+var adb = ARGV[0]
+var serial = ARGV[1]
+var expected_api = ARGV[2]
+var input = ARGV[3]
+var evidence = ARGV[4]
+for path in "$adb" "$input" "$evidence" {
+  if (len(path) === 0 or path[0] !== '/') { echo 'FAIL absolute path required' >&2; exit 2 }
+}
+if (expected_api !== '29' and expected_api !== '34') { echo 'FAIL only API29/API34 are declared' >&2; exit 2 }
+test -n "$serial"
+test -x "$adb"
+if test -e "$evidence" { echo 'FAIL refusing reused numeric ART evidence' >&2; exit 1 }
+mkdir -p "$evidence"
+sha256sum -c "$input/artifacts.sha256" > "$evidence/input-integrity.txt"
+sha256sum -c "$input/sources.sha256" >> "$evidence/input-integrity.txt"
+rg -x 'checked_source_generation\tPASS' "$input/result.tsv"
+rg -x 'independent_DEX_decode\tPASS' "$input/result.tsv"
+rg -x 'host_numeric_reference\tPASS' "$input/result.tsv"
+rg -x 'host_controller_synthetic_tests\tPASS' "$input/result.tsv"
+timeout 20 "$adb" -s "$serial" get-state
+"$adb" -s "$serial" shell getprop ro.kernel.qemu | tr -d '\r' | rg -x 1 > "$evidence/emulator.txt"
+"$adb" -s "$serial" shell getprop ro.product.cpu.abi | tr -d '\r' | rg -x x86_64 > "$evidence/abi.txt"
+"$adb" -s "$serial" shell getprop ro.build.version.sdk | tr -d '\r' > "$evidence/android-api.txt"
+test "$(cat "$evidence/android-api.txt")" = "$expected_api"
+"$adb" -s "$serial" shell getprop ro.build.fingerprint > "$evidence/fingerprint.txt"
+test -s "$evidence/fingerprint.txt"
+"$adb" version > "$evidence/adb-version.txt"
+cp "$input/source-revision.txt" "$evidence/source-revision.txt"
+cp "$input/frontend-revision.txt" "$evidence/frontend-revision.txt"
+cp "$input/source-status.txt" "$input/source.patch" "$input/backend-sources.sha256" "$input/compilers.sha256" "$evidence/"
+var count = $(cat "$input/case-count.txt")
+printf '%s\n' "$count" | rg -x '[1-9][0-9]*' > /dev/null
+var remote = $("$adb" -s "$serial" shell mktemp -d /data/local/tmp/idric-text-number-XXXXXX | tr -d '\r')
+printf '%s\n' "$remote" | rg -x '/data/local/tmp/idric-text-number-[A-Za-z0-9]+' > "$evidence/remote-path.txt"
+proc transport(local_file, remote_name) {
+  "$adb" -s "$serial" push "$local_file" "$remote/$remote_name"
+  "$adb" -s "$serial" shell chmod 0444 "$remote/$remote_name"
+  "$adb" -s "$serial" pull "$remote/$remote_name" "$evidence/$remote_name"
+  cmp "$local_file" "$evidence/$remote_name"
+}
+transport "$input/observer.dex" observer.dex
+transport "$input/cases.tsv" cases.tsv
+for lane in positive integer-mutant width-mutant {
+  transport "$input/$lane/candidate.dex" "$lane.dex"
+}
+sha256sum "$evidence/observer.dex" "$evidence/cases.tsv" \
+  "$evidence/positive.dex" "$evidence/integer-mutant.dex" "$evidence/width-mutant.dex" > "$evidence/artifacts.sha256"
+var failed = false
+for lane in positive integer-mutant width-mutant {
+  var observed = "$evidence/$lane"
+  mkdir "$observed"
+  # exec retains the shell PID as the actual VM PID. API29 can retain old crash
+  # buffer messages after clearing; only this process's diagnostics may count.
+  var command = 'echo $$; exec env CLASSPATH=' ++ remote ++ '/' ++ lane ++ '.dex:' ++ remote ++ '/observer.dex app_process /system/bin acceptance.TextNumberCastObserver ' ++ remote ++ '/cases.tsv ' ++ count
+  printf '%s\n' "$command" > "$observed/command.txt"
+  try {
+    timeout 120 "$adb" -s "$serial" shell -T "$command" > "$observed/with-pid.stdout" 2> "$observed/stderr"
+  }
+  var status = _error.code
+  printf '%s\n' "$status" > "$observed/exit"
+  head -n 1 "$observed/with-pid.stdout" | tr -d '\r' > "$observed/pid"
+  sed '1d' "$observed/with-pid.stdout" > "$observed/stdout"
+  if rg -x '[1-9][0-9]*' "$observed/pid" > /dev/null {
+    var runtime_pid = $(cat "$observed/pid")
+    try {
+      "$adb" -s "$serial" logcat -b main -b system -b crash -d --pid="$runtime_pid" -v threadtime -s AndroidRuntime:E > "$observed/logcat" 2> "$observed/logcat.stderr"
+    }
+    var log_status = _error.code
+    if (log_status !== 0) { setglobal failed = true }
+  } else {
+    printf 'HARNESS_ERROR missing VM PID\n' > "$observed/logcat"
+    setglobal failed = true
+  }
+  try {
+    grease "$input/source/verify-observation.grease" "$input/cases.tsv" "$observed" "$lane" > "$observed/validation.txt" 2>&1
+  }
+  var validation = _error.code
+  printf '%s\n' "$validation" > "$observed/validation.exit"
+  cat "$observed/validation.txt"
+  if (validation !== 0) { setglobal failed = true }
+}
+if (failed) {
+  printf 'text_numeric_casts_ART\tFAIL\nqualification\tINCOMPLETE\ninstalled_IB\tNOT_RUN\nphysical_device\tNOT_RUN\n' > "$evidence/result.tsv"
+  echo 'FAIL numeric ART qualification; inspect per-process observations' >&2
+  exit 1
+}
+printf 'schema\ttext-number-casts-art-v1\napi\t%s\nabi\tx86_64\ntext_numeric_casts_ART\tPASS\ncompiled_integer_mutant_ART\tREJECTED\ncompiled_width_mutant_ART\tREJECTED\nerased_result_VerifyError\tABSENT\ninstalled_IB\tNOT_RUN\nphysical_device\tNOT_RUN\n' "$expected_api" > "$evidence/result.tsv"
+printf '\033[32mPASS\033[0m checked numeric casts and compiled mutation rejection on API%s ART\n' "$expected_api"

@@ -1,0 +1,90 @@
+#!/usr/bin/env grease
+# Validate already captured observations; this checker never claims to run ART.
+set -eu -o pipefail
+if (len(ARGV) !== 3) {
+  echo 'usage: grease verify-observation.grease CASES OBSERVATION_DIRECTORY positive|integer-mutant|width-mutant' >&2
+  exit 2
+}
+var cases = ARGV[0]
+var observed = ARGV[1]
+var lane = ARGV[2]
+var rejection = ''
+var difference = ''
+if (lane === 'integer-mutant') {
+  setglobal rejection = 'integer-positive'
+  setglobal difference = 'expected: 83; observed: 0'
+} elif (lane === 'width-mutant') {
+  setglobal rejection = 'signed-byte-min'
+  setglobal difference = 'expected: -128; observed: 128'
+} elif (lane !== 'positive') {
+  echo 'FAIL undeclared observation lane' >&2; exit 2
+}
+for path in "$cases" "$observed" {
+  if (len(path) === 0 or path[0] !== '/') { echo 'FAIL absolute path required' >&2; exit 2 }
+}
+for file in stdout stderr exit pid logcat {
+  test -f "$observed/$file"
+}
+rg -x '[1-9][0-9]*' "$observed/pid" > /dev/null
+# The old verifier defect also exits 137. A signal alone is never a mutation
+# result. Filter diagnostics from the one observed VM, not historical logcat.
+if rg 'VerifyError|Verification failed|Rejecting class|NoSuchMethodError|NoClassDefFoundError|ClassNotFoundException|LinkageError|HARNESS_ERROR|FATAL EXCEPTION' \
+    "$observed/stdout" "$observed/stderr" "$observed/logcat" {
+  echo 'FAIL verifier, linkage or harness failure is not a value observation' >&2
+  exit 1
+}
+var status = $(cat "$observed/exit")
+if (lane === 'positive') {
+  if (status !== '0') { echo 'FAIL positive ART process did not complete successfully' >&2; exit 1 }
+} else {
+  if (status !== '137') { echo 'FAIL mutation lacks the declared assertion exit' >&2; exit 1 }
+}
+var tab = b'\t'
+var header = 'id' ++ tab ++ 'operation' ++ tab ++ 'input' ++ tab ++ 'kind' ++ tab ++ 'expected'
+test "$(head -n 1 "$cases")" = "$header"
+var expected_lines = []
+var seen_ids = {}
+var found_rejection = false
+var first = true
+while read --raw-line {
+  if (first) { setglobal first = false; continue }
+  var fields = _reply.split(tab)
+  if (len(fields) !== 5) { echo 'FAIL malformed expected case row' >&2; exit 1 }
+  var identifier = fields[0]
+  printf '%s\n' "$identifier" | rg -x '[A-Za-z0-9][A-Za-z0-9_.-]*' > /dev/null
+  if (identifier in seen_ids) { echo 'FAIL duplicate expected case' >&2; exit 1 }
+  setglobal seen_ids[identifier] = true
+  if (identifier === rejection) {
+    setglobal found_rejection = true
+  }
+  if (not found_rejection) { setglobal expected_lines = expected_lines ++ ['PASS' ++ tab ++ identifier] }
+} < "$cases"
+if (len(seen_ids) === 0) { echo 'FAIL empty case table' >&2; exit 1 }
+if (lane === 'positive') {
+  setglobal expected_lines = expected_lines ++ ['PASS checked Text numeric casts on ART']
+} else {
+  if (not found_rejection) { echo 'FAIL mutation case missing from independent table' >&2; exit 1 }
+}
+# Compare all ordered success observations, not just one trailing PASS marker.
+try { rg '^PASS' "$observed/stdout" > "$observed/pass-observations.txt" }
+var extraction = _error.code
+if (extraction !== 0 and extraction !== 1) { echo 'FAIL unreadable observations' >&2; exit 1 }
+if (len(expected_lines) === 0) {
+  printf '' > "$observed/pass-expected.txt"
+} else {
+  printf '%s\n' @expected_lines > "$observed/pass-expected.txt"
+}
+cmp "$observed/pass-expected.txt" "$observed/pass-observations.txt"
+cmp "$observed/pass-expected.txt" "$observed/stdout"
+# The controller captures only AndroidRuntime:E for this VM. Buffer headers
+# are metadata; any actual error message invalidates numeric acceptance.
+if rg -v '^--------- beginning of (main|system|crash)$|^$' "$observed/logcat" {
+  echo 'FAIL runtime error diagnostic is not a numeric observation' >&2; exit 1
+}
+if (lane === 'positive') {
+  test ! -s "$observed/stderr"
+} else {
+  printf 'FAIL\t%s\n%s\n' "$rejection" "$difference" > "$observed/fail-expected.txt"
+  cmp "$observed/fail-expected.txt" "$observed/stderr"
+}
+printf '\033[32mPASS\033[0m captured %s observations meet the declared contract\n' "$lane"
