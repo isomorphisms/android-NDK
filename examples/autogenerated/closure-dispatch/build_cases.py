@@ -6,13 +6,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 SIZES = (0, 8, 32, 136)
-STEPS = {
-    "known": "known_step scalar state",
-    "dynamic": "dynamic_step mode scalar state",
-    "repeated": "repeat_step mode scalar state",
-    "specialized": "apply_known scalar state",
-    "direct": "direct_step mode scalar state",
-}
+STEPS = ("known", "dynamic", "repeated", "specialized", "direct")
 
 
 def other(index):
@@ -28,8 +22,7 @@ other_command{index} captured value = apply_once (z_extra{index} captured) value
 
 def source(count):
     template = (HERE / "Field.idric").read_text()
-    return (template
-            .replace("-- OTHER_COMMANDS", "\n".join(other(i) for i in range(count))))
+    return template.replace("-- OTHER_COMMANDS", "\n".join(other(i) for i in range(count)))
 
 
 def build(driver, dexdump, output, extra=()):

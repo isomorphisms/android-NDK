@@ -106,13 +106,8 @@ wide_move_width destination source =
     else move_width destination source
 
 private
-instruction_width : Instruction -> Either String Int
-instruction_width (Mark label) = Right 0
-instruction_width (CatchRegion _ _ _ _) = Right 0
-instruction_width (MoveException register) =
-  if valid_register 255 register then Right 1
-    else Left "DEX move-exception requires a reference in v0..v255"
-instruction_width (IntegerConstant destination value) =
+constant_width : Register -> Int -> Either String Int
+constant_width destination value =
   if not (valid_register 255 destination)
     then Left ("DEX const destination exceeds v255: " ++ show destination)
     else if value < signed32_min || value > signed32_max
@@ -122,6 +117,16 @@ instruction_width (IntegerConstant destination value) =
         else if value >= -32768 && value <= 32767
           then Right 2
           else Right 3
+
+-- Shared with the Smali writer to place the switch payload identically.
+export
+instruction_width : Instruction -> Either String Int
+instruction_width (Mark label) = Right 0
+instruction_width (CatchRegion _ _ _ _) = Right 0
+instruction_width (MoveException register) =
+  if valid_register 255 register then Right 1
+    else Left "DEX move-exception requires a reference in v0..v255"
+instruction_width (IntegerConstant destination value) = constant_width destination value
 instruction_width (ArrayLength destination array) =
   if valid_register 15 destination && valid_register 15 array
     then Right 1
@@ -184,7 +189,7 @@ instruction_width (InstancePutObject source receiver _) =
   if valid_register 15 source && valid_register 15 receiver then Right 2
     else Left "DEX iput-object format 22c requires registers v0..v15"
 instruction_width (NullReference destination) =
-  instruction_width (IntegerConstant destination 0)
+  constant_width destination 0
 instruction_width (CheckCast register _) =
   if register.number >= 0 && register.number <= 255
     then Right 2
@@ -216,6 +221,14 @@ instruction_width (IntegerBranch _ left right target) =
 instruction_width (ReferenceNullBranch _ reference _) =
   if valid_register 255 reference then Right 2
     else Left "DEX format 21t reference-null branches require register v0..v255"
+-- 31t, goto/32, one alignment nop, header and signed case offsets.
+-- The nop changes sides of the payload when relaxation changes parity.
+instruction_width (PackedDispatch selector targets) =
+  if not (valid_register 255 selector)
+    then Left "DEX packed-switch requires an integer in v0..v255"
+    else if null targets || length targets > 65535
+      then Left "DEX packed-switch requires 1..65535 targets"
+      else Right (11 + 2 * cast (length targets))
 instruction_width (Goto target) = Right 1
 instruction_width (Goto16 target) = Right 2
 instruction_width (Goto32 target) = Right 3
@@ -243,22 +256,39 @@ find_label requested [] = Left ("Undefined DEX label " ++ show requested)
 find_label requested ((label, address) :: rest) =
   if requested == label then Right address else find_label requested rest
 
+-- Validate the default and every case before a fresh relaxation label
+-- can mask an undefined target. End-of-method marks are not executable.
+private
+check_tables : Int -> List (Label, Int) -> List (Int, List Label) -> Either String ()
+check_tables units labels [] = Right ()
+check_tables units labels ((fallthrough, targets) :: rest) = do
+  destinations <- traverse (\target => find_label target labels) targets
+  if fallthrough >= units || any (>= units) destinations
+    then Left "DEX packed-switch default or target falls off the method"
+    else check_tables units labels rest
+
 private
 label_addresses_from :
-  Int -> List (Label, Int) -> List Instruction ->
+  Int -> List (Label, Int) -> List (Int, List Label) -> List Instruction ->
   Either String (List (Label, Int))
-label_addresses_from address labels [] = Right labels
-label_addresses_from address labels (Mark label :: rest) =
+label_addresses_from address labels tables [] = do
+  check_tables address labels tables
+  Right labels
+label_addresses_from address labels tables (Mark label :: rest) =
   if elem label (map fst labels)
     then Left ("Duplicate DEX label " ++ show label)
-    else label_addresses_from address ((label, address) :: labels) rest
-label_addresses_from address labels (instruction :: rest) = do
+    else label_addresses_from address ((label, address) :: labels) tables rest
+label_addresses_from address labels tables (instruction :: rest) = do
   width <- instruction_width instruction
-  label_addresses_from (address + width) labels rest
+  let next = address + width
+  let pending = case instruction of
+        PackedDispatch _ targets => (next, targets) :: tables
+        _ => tables
+  label_addresses_from next labels pending rest
 
 private
 label_addresses : List Instruction -> Either String (List (Label, Int))
-label_addresses = label_addresses_from 0 []
+label_addresses = label_addresses_from 0 [] []
 
 -- Widen jumps after instruction placement. Offsets are in 16-bit code
 -- units relative to the jump itself. A widening can move another target, so
@@ -600,6 +630,26 @@ encode_instruction strings descriptors method_ids field_ids labels address
     else
       let opcode = case condition of EqualNull => 0x38; NotEqualNull => 0x39 in
       Right (u16le (opcode + cast reference.number * 256) ++ u16le (cast offset))
+encode_instruction strings descriptors method_ids field_ids labels address
+  instruction@(PackedDispatch selector targets) = do
+  width <- instruction_width instruction
+  offsets <- traverse case_offset targets
+  let odd_start = address `mod` 2 == 1
+  let payload_delta : Integer = if odd_start then 7 else 6
+  -- All switch offsets are relative to the opcode. The goto/32 at +3
+  -- handles out-of-range keys, skipping both the payload and alignment nop.
+  Right (u16le (0x2b + cast selector.number * 256) ++ u32le payload_delta ++
+         u16le 0x2a ++ u32le (cast (width - 3)) ++
+         (if odd_start then u16le 0 else []) ++
+         u16le 0x0100 ++ u16le (cast (length targets)) ++ u32le 0 ++
+         concat offsets ++ (if odd_start then [] else u16le 0))
+  where
+    case_offset : Label -> Either String (List Int)
+    case_offset target = do
+      destination <- find_label target labels
+      let offset = destination - address
+      checked_goto_offset offset
+      Right (u32le (cast offset))
 encode_instruction strings descriptors method_ids field_ids labels address instruction@(Goto target) = do
   _ <- instruction_width instruction
   target_address <- find_label target labels
@@ -1144,13 +1194,13 @@ validate_handler_entries handlers labels previous_terminates ((address, instruct
     _ => if elem address handlers
       then Left "DEX exception handler must begin with move-exception"
       else Right ()
-  case branch_target instruction of
-    Nothing => Right ()
-    Just label => do
-      target <- find_label label labels
-      if elem target handlers
-        then Left "DEX ordinary branch cannot enter an exception handler"
-        else Right ()
+  let targets = case instruction of
+        PackedDispatch _ cases => cases
+        _ => maybe [] (\label => [label]) (branch_target instruction)
+  destinations <- traverse (\label => find_label label labels) targets
+  if any (\target => elem target handlers) destinations
+    then Left "DEX ordinary branch cannot enter an exception handler"
+    else Right ()
   validate_handler_entries handlers labels (terminates_flow instruction) rest
 
 private

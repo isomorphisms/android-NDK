@@ -85,6 +85,7 @@ private
 record HeapState where
   constructor MkHeapState
   methods : List (Name, (String, Int))
+  closure_indices : Maybe (List (Name, Int))
   locals : List (Int, Register)
   next_label : Int
   code : List Instruction
@@ -183,6 +184,24 @@ make_node : Register -> ManagedValueLayout -> List Register -> Either String (Li
 make_node destination layout fields = do
   checked <- checked_node_fields layout fields
   Right (emit_node destination layout checked)
+
+-- Only private closure identities change in the indexed experiment. Constructor
+-- tags, user strings (even those equal to a method name) and IORefs stay intact.
+private
+make_closure : Maybe (List (Name, Int)) -> Name -> Register -> ManagedValueLayout ->
+  List Register -> Either String (List Instruction)
+make_closure Nothing name destination layout fields = make_node destination layout fields
+make_closure (Just indices) name destination layout fields = do
+  index <- maybe (Left ("Missing checked closure index for " ++ show name)) Right (lookup name indices)
+  checked <- checked_node_fields layout fields
+  let integer_box = MkTypeReference "Ljava/lang/Integer;"
+  Right ([ NewObject destination node_type
+         , call InvokeDirect node_type "<init>" [] VoidValue [destination] Nothing
+         , IntegerConstant (register 0) index
+         , call InvokeStatic integer_box "valueOf" [integer_value]
+             (ReferenceValue integer_box) [register 0] (Just (register 8))
+         , node_add destination (register 8)
+         ] ++ map (node_add destination) checked)
 
 private
 literal : Register -> Constant -> Either String (List Instruction)
@@ -592,7 +611,7 @@ mutual
       inputs <- traverse (\value => argument value state) captures
       (method, arity) <- maybe (Left ("Managed DEX has no closure target " ++ show name)) Right (lookup name state.methods)
       layout <- checked_closure_layout method arity (length inputs) missing
-      instructions <- make_node destination layout inputs
+      instructions <- make_closure state.closure_indices name destination layout inputs
       Right (emit instructions state)
     Administrative_Normal_Form_Closure_Application _ Nothing closure value => do
       function <- argument closure state
@@ -664,17 +683,22 @@ mutual
       lower_constants in_tail destination source done rest fallback (emit [Goto done, Mark next] selected)
 
 public export
-heap_method : List (Name, (String, Int)) -> Name -> String ->
+heap_method_with_indices : Maybe (List (Name, Int)) -> List (Name, (String, Int)) -> Name -> String ->
   Administrative_Normal_Form_Definition -> Either String MethodPlan
-heap_method methods name method (Make_Administrative_Normal_Form_Function arguments body) = do
+heap_method_with_indices indices methods name method (Make_Administrative_Normal_Form_Function arguments body) = do
   let locals = filter (\variable => not (elem variable arguments)) (nub (variables body))
   let parameter_start = 17 + cast (length locals)
   let mapping = number_locals 17 locals ++ number_locals parameter_start arguments
-  result <- lower True (register 16) body (MkHeapState methods mapping 0 [NullReference (register 15)] Nothing [])
+  result <- lower True (register 16) body (MkHeapState methods indices mapping 0 [NullReference (register 15)] Nothing [])
   Right (MkMethodPlan (show name) method (cast (length arguments))
     (replicate (length arguments) object_value) object_value
     (parameter_start + cast (length arguments)) (result.code ++ [ReturnObject (register 16)]))
-heap_method methods name method definition = Left ("Managed DEX expected checked function " ++ show name)
+heap_method_with_indices indices methods name method definition = Left ("Managed DEX expected checked function " ++ show name)
+
+public export
+heap_method : List (Name, (String, Int)) -> Name -> String ->
+  Administrative_Normal_Form_Definition -> Either String MethodPlan
+heap_method = heap_method_with_indices Nothing
 
 -- All direct calls determine recursive components; a binding's value can
 -- recurse before its continuation, even when that call is not in tail position.
@@ -838,10 +862,10 @@ recursive_returns context return_label root_return sites =
           [ Goto site.resume_label, Mark site.restore_skip_label ]
 
 private
-tail_group_methods : List (Name, (String, Int)) -> List (Name, Administrative_Normal_Form_Definition) ->
+tail_group_methods : Maybe (List (Name, Int)) -> List (Name, (String, Int)) -> List (Name, Administrative_Normal_Form_Definition) ->
   List Name -> Either String (List MethodPlan)
-tail_group_methods methods definitions [] = Right []
-tail_group_methods methods definitions names@(first :: rest) = do
+tail_group_methods indices methods definitions [] = Right []
+tail_group_methods indices methods definitions names@(first :: rest) = do
   (first_method, _) <- maybe (Left "Managed DEX empty tail ABI") Right (lookup first methods)
   targets <- number_tail_targets 0 names methods
   let maximum_arity = foldl max 0 (map (snd . snd) targets)
@@ -867,7 +891,7 @@ tail_group_methods methods definitions names@(first :: rest) = do
         [IntegerConstant (register 0) selected,
          IntegerBranch EqualInteger (register 14) (register 0) (MkLabel (selected + 1))]) targets
   let first_fresh_label : Int = cast (length names) + (if suspending then 2 else 1)
-  let initial = MkHeapState methods [] first_fresh_label
+  let initial = MkHeapState methods indices [] first_fresh_label
         ([NullReference (register 15), Move (register 14) (register parameter_start)] ++ initialise_stack ++
          [Mark (MkLabel 0)] ++ dispatch ++
          [call InvokeStatic generated_type "__idricMatchFailure" [] object_value [] (Just (register 16)), ReturnObject (register 16)]) (Just context) []
@@ -902,12 +926,17 @@ tail_group_methods methods definitions names@(first :: rest) = do
 ||| private heap frames. Original named ABI wrappers isolate invocation state.
 ||| Closure dispatch, checked foreign boundaries and entry contracts are unchanged.
 public export
+heap_tail_methods_with_indices : Maybe (List (Name, Int)) -> List (Name, (String, Int)) -> List (Name, Administrative_Normal_Form_Definition) ->
+  Either String (List Name, List MethodPlan)
+heap_tail_methods_with_indices indices methods definitions = do
+  let groups = recursive_groups definitions
+  lowered <- traverse (tail_group_methods indices methods definitions) groups
+  Right (concat groups, concat lowered)
+
+public export
 heap_tail_methods : List (Name, (String, Int)) -> List (Name, Administrative_Normal_Form_Definition) ->
   Either String (List Name, List MethodPlan)
-heap_tail_methods methods definitions = do
-  let groups = recursive_groups definitions
-  lowered <- traverse (tail_group_methods methods definitions) groups
-  Right (concat groups, concat lowered)
+heap_tail_methods = heap_tail_methods_with_indices Nothing
 
 -- Applying a closure copies its captured fields before appending the argument.
 -- Incomplete application returns that copy; complete application invokes the
@@ -950,6 +979,50 @@ heap_apply methods =
           (map (\index => register (17 + index)) [0..arity-1]) (Just (register 16))
       , ReturnObject (register 16), Mark (MkLabel label)
       ] ++ dispatch (label + 3) rest
+
+-- The slot count before adding the argument is one tag plus the captures.
+-- Equality with arity therefore means that this argument completes the call.
+-- Only an undersaturated application needs a fresh, extended closure.
+public export
+heap_indexed_apply : List (Name, (String, Int)) -> MethodPlan
+heap_indexed_apply methods =
+  let maximum_arity = foldl max 0 (map (snd . snd) methods)
+      parameter_start = 17 + maximum_arity
+      original = register parameter_start
+      incoming = register (parameter_start + 1)
+      integer_box = MkTypeReference "Ljava/lang/Integer;"
+      labels = map MkLabel [2 .. 1 + cast (length methods)]
+      select_target = if null methods then [] else [PackedDispatch (register 2) labels]
+   in MkMethodPlan "indexed checked closure application" "__idricApply"
+      2 [object_value, object_value] object_value (parameter_start + 2)
+      ([MoveObject (register 9) original, CheckCast (register 9) node_type] ++
+       node_get (register 8) (register 9) 0 ++
+       [ CheckCast (register 8) integer_box
+       , call InvokeVirtual integer_box "intValue" [] integer_value [register 8] (Just (register 2))
+       , call InvokeVirtual node_type "size" [] integer_value [register 9] (Just (register 0))
+       ] ++ select_target ++
+       [ Mark (MkLabel 0)
+       , call InvokeStatic generated_type "__idricMatchFailure" [] object_value [] (Just (register 16))
+       , ReturnObject (register 16)
+       , Mark (MkLabel 1)
+       , NewObject (register 16) node_type
+       , call InvokeDirect node_type "<init>" [ReferenceValue (MkTypeReference "Ljava/util/Collection;")]
+           VoidValue [register 16, register 9] Nothing
+       , node_add (register 16) incoming
+       , ReturnObject (register 16)
+       ] ++ concat (zipWith (arm incoming) labels methods))
+  where
+    arm : Register -> Label -> (Name, (String, Int)) -> List Instruction
+    arm incoming label (_, (method, arity)) =
+      [ Mark label
+      , IntegerConstant (register 1) arity
+      , IntegerBranch LessThanInteger (register 0) (register 1) (MkLabel 1)
+      , IntegerBranch GreaterThanInteger (register 0) (register 1) (MkLabel 0)
+      ] ++ concatMap (\slot => node_get (register (16 + slot)) (register 9) slot) [1 .. arity - 1] ++
+      [ call InvokeStatic generated_type method (replicate (cast arity) object_value) object_value
+          (map (\slot => register (16 + slot)) [1 .. arity - 1] ++ [incoming]) (Just (register 16))
+      , ReturnObject (register 16)
+      ]
 
 public export
 heap_match_failure : MethodPlan

@@ -8,7 +8,7 @@ a_step : Int32 → Int32 → Int32
 a_step scalar state = state × 3 + scalar
 
 b_step : Int32 → Int32 → Int32
-b_step scalar state = state × 3 − scalar
+b_step scalar state = state × 3 - scalar
 
 apply_once : (Int32 → Int32) → Int32 → Int32
 apply_once operation state = operation state
@@ -17,18 +17,17 @@ apply_once operation state = operation state
 known_step : Int32 → Int32 → Int32
 known_step scalar state = apply_once (a_step scalar) state
 
-choose_step : Int32 → Int32 → (Int32 → Int32)
-choose_step mode scalar =
-  if mode < 1 then a_step scalar else b_step scalar
-
 dynamic_step : Int32 → Int32 → Int32 → Int32
-dynamic_step mode scalar state = apply_once (choose_step mode scalar) state
+dynamic_step mode scalar state =
+  if mode < 1
+    then apply_once (a_step scalar) state
+    else apply_once (b_step scalar) state
 
 -- A second negative control. The two extra calls cancel exactly.
 repeat_step : Int32 → Int32 → Int32 → Int32
 repeat_step mode scalar state =
   dynamic_step mode scalar state +
-  (dynamic_step mode scalar (state + 1) − dynamic_step mode scalar (state + 1))
+  (dynamic_step mode scalar (state + 1) - dynamic_step mode scalar (state + 1))
 
 -- Manual specialization of apply_once at known_step.
 apply_known : Int32 → Int32 → Int32
@@ -44,10 +43,10 @@ walk_known : Int32 → List Char → Int32 → Int32 → Int32
 walk_known count characters mode state =
   if count < 1 then state else
     case characters of
-      [] ⇒ 0 − 1
+      [] ⇒ 0 - 1
       (character :: rest) ⇒
         let scalar : Int32 = cast (ord character) in
-          walk_known (count − 1) rest mode (known_step scalar state)
+          walk_known (count - 1) rest mode (known_step scalar state)
 
 %export "dex:field_known"
 field_known : Int32 → Text → Int32 → Int32
@@ -57,10 +56,10 @@ walk_dynamic : Int32 → List Char → Int32 → Int32 → Int32
 walk_dynamic count characters mode state =
   if count < 1 then state else
     case characters of
-      [] ⇒ 0 − 1
+      [] ⇒ 0 - 1
       (character :: rest) ⇒
         let scalar : Int32 = cast (ord character) in
-          walk_dynamic (count − 1) rest mode (dynamic_step mode scalar state)
+          walk_dynamic (count - 1) rest mode (dynamic_step mode scalar state)
 
 %export "dex:field_dynamic"
 field_dynamic : Int32 → Text → Int32 → Int32
@@ -70,10 +69,10 @@ walk_repeated : Int32 → List Char → Int32 → Int32 → Int32
 walk_repeated count characters mode state =
   if count < 1 then state else
     case characters of
-      [] ⇒ 0 − 1
+      [] ⇒ 0 - 1
       (character :: rest) ⇒
         let scalar : Int32 = cast (ord character) in
-          walk_repeated (count − 1) rest mode (repeat_step mode scalar state)
+          walk_repeated (count - 1) rest mode (repeat_step mode scalar state)
 
 %export "dex:field_repeated"
 field_repeated : Int32 → Text → Int32 → Int32
@@ -83,10 +82,10 @@ walk_specialized : Int32 → List Char → Int32 → Int32 → Int32
 walk_specialized count characters mode state =
   if count < 1 then state else
     case characters of
-      [] ⇒ 0 − 1
+      [] ⇒ 0 - 1
       (character :: rest) ⇒
         let scalar : Int32 = cast (ord character) in
-          walk_specialized (count − 1) rest mode (apply_known scalar state)
+          walk_specialized (count - 1) rest mode (apply_known scalar state)
 
 %export "dex:field_specialized"
 field_specialized : Int32 → Text → Int32 → Int32
@@ -96,10 +95,10 @@ walk_direct : Int32 → List Char → Int32 → Int32 → Int32
 walk_direct count characters mode state =
   if count < 1 then state else
     case characters of
-      [] ⇒ 0 − 1
+      [] ⇒ 0 - 1
       (character :: rest) ⇒
         let scalar : Int32 = cast (ord character) in
-          walk_direct (count − 1) rest mode (direct_step mode scalar state)
+          walk_direct (count - 1) rest mode (direct_step mode scalar state)
 
 %export "dex:field_direct"
 field_direct : Int32 → Text → Int32 → Int32
