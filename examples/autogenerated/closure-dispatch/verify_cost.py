@@ -8,7 +8,7 @@ from build_cases import SIZES, STEPS, source
 from trace_dex import APPLY, Dex, signed
 
 LENGTHS = (0, 1, 8, 32, 128)
-LANES = ("closure-dispatch", "closure-indexed")
+LANES = ("closure-dispatch", "closure-indexed", "closure-specialized")
 FIXED = ("known", "specialized")
 
 
@@ -39,7 +39,10 @@ def field(dex, variant, n, text, mode):
     return answer, stats
 
 
-def probe(dex, indexed, count):
+def probe(dex, indexed, specialized, count):
+    answer, stats = dex.run("bare", 41)
+    require(answer == 42 and stats.calls[APPLY] == 1, "uncaptured unary argument")
+    require(stats.copies == (0 if indexed else 1), "uncaptured copy count")
     unrelated = set()
     for index in range(count):
         answer, stats = dex.run(f"other_{index}", 5, 7)
@@ -61,13 +64,18 @@ def probe(dex, indexed, count):
     dynamic = [single_target(field(dex, "dynamic", 1, "x", mode)[1], 1)
                for mode in (0, 1)]
     require(dynamic[0] != dynamic[1], "choice moved inside one closure")
-    hot = single_target(field(dex, "known", 1, "x", 0)[1], 1)
+    known = field(dex, "known", 1, "x", 0)[1]
+    hot = None if specialized else single_target(known, 1)
     require(unrelated.isdisjoint([hot, *dynamic]), "extra command aliases hot path")
     if not indexed:
         require(len(set(dex.order)) == len(dex.order), "ambiguous test order")
         for target in [hot, *dynamic]:
             require(unrelated <= set(dex.order[:dex.order.index(target)]),
                     ("extra target does not precede measured target", target))
+    # A deliberately hardwired callback is a semantic mutant, even though
+    # returning the known path's answer would save work on the other mode.
+    require(dex.run("field_known", 1, "x", 1)[0] != oracle(1, "x", 1),
+            "selector probe fails to distinguish a fixed callback")
     return hot, dynamic
 
 
@@ -115,7 +123,8 @@ def verify(root):
     edges = table("calls", "lane extra variant mode caller callee calls_at_32")
     decisions = table("decisions", "lane variant mode semantics cost reasons")
     for lane in LANES:
-        indexed = lane == "closure-indexed"
+        indexed = lane != "closure-dispatch"
+        specialized = lane == "closure-specialized"
         series = {(v, mode): {} for v in STEPS for mode in (0, 1)}
         for extra in SIZES:
             directory = root / lane / str(extra)
@@ -124,14 +133,17 @@ def verify(root):
             dex = Dex(path)
             static([lane, extra, sha256(path.read_bytes()).hexdigest(), path.stat().st_size,
                     dex.generated, dex.by_method[APPLY], len(dex.code[APPLY][2])])
-            hot, dynamic = probe(dex, indexed, extra)
+            hot, dynamic = probe(dex, indexed, specialized, extra)
             for (variant, mode), observations in series.items():
                 for n in LENGTHS:
                     text = ("A𝄞BC" * (n // 4 + 1))[:n]
                     answer, stats = field(dex, variant, n, text, mode)
                     observations[extra, n] = stats
                     rank, target = "-", "-"
-                    if variant in ("known", "dynamic", "repeated") and n:
+                    if specialized and variant == "known":
+                        require(not stats.calls[APPLY] and not stats.switches,
+                                "whole-body specialization missed the caller")
+                    elif variant in ("known", "dynamic", "repeated") and n:
                         times = n * (3 if variant == "repeated" else 1)
                         target = single_target(stats, times)
                         require(target == (hot if variant == "known" else dynamic[mode]),

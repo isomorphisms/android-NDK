@@ -513,14 +513,48 @@ managed_plan program_name native [entry] reachable definitions = do
     uses_service _ _ = False
 managed_plan _ _ _ _ _ = Left "Managed command execution requires exactly one IO export"
 
+-- A deliberately small proof for private whole-body forwarders. No change
+-- to exported definitions, the shared helper, branch joins or escaping uses.
+private
+forwards_application : Administrative_Normal_Form_Definition -> Bool
+forwards_application (Make_Administrative_Normal_Form_Function [f, x]
+    (Administrative_Normal_Form_Closure_Application _ Nothing
+      (Administrative_Normal_Form_Local_Variable actual_f)
+      (Administrative_Normal_Form_Local_Variable actual_x))) =
+  f /= x && actual_f == f && actual_x == x
+forwards_application _ = False
+
+private
+specialize_final : List Name -> List (Name, Administrative_Normal_Form_Definition) ->
+  (Name, Administrative_Normal_Form_Definition) -> (Name, Administrative_Normal_Form_Definition)
+specialize_final public_names graph original@(caller, Make_Administrative_Normal_Form_Function args
+    (Administrative_Normal_Form_Binding _ slot
+      (Administrative_Normal_Form_Partial_Application _ target 1 captures)
+      (Administrative_Normal_Form_Named_Function_Application fc Nothing forwarder
+        [Administrative_Normal_Form_Local_Variable supplied, last_argument]))) =
+  if elem caller public_names || supplied /= slot ||
+     elem (Administrative_Normal_Form_Local_Variable slot) (last_argument :: captures) ||
+     not (maybe False forwards_application (lookup forwarder graph))
+    then original
+    else case lookup target graph of
+      Just (Make_Administrative_Normal_Form_Function formal_args _) =>
+        if length formal_args == S (length captures)
+          then (caller, Make_Administrative_Normal_Form_Function args
+            (Administrative_Normal_Form_Named_Function_Application fc Nothing target
+              (captures ++ [last_argument])))
+          else original
+      _ => original
+specialize_final _ _ original = original
+
 -- Explicit qualification lane for checked heap semantics behind the existing
 -- framework/scalar ABI. Ordinary source data never acquires a foreign ABI.
 private
-managed_exports_plan : Bool -> List ManagedActivityField -> Maybe (JNILibrarySource, List JNIService) -> List (Name, DEXForeign) ->
+managed_exports_plan : Bool -> Bool -> List ManagedActivityField -> Maybe (JNILibrarySource, List JNIService) -> List (Name, DEXForeign) ->
   List ExportABI -> List Name -> List (Name, Administrative_Normal_Form_Definition) ->
   Either String FilePlan
-managed_exports_plan indexed fields native foreigns exports reachable definitions = do
-  let live = filter (\definition => elem (fst definition) reachable) definitions
+managed_exports_plan indexed specialize fields native foreigns exports reachable definitions = do
+  let graph = filter (\definition => elem (fst definition) reachable) definitions
+  let live = if specialize then map (specialize_final (map internal_name exports) graph) graph else graph
   let abis = managed_abis 0 live ++ activity_field_abis fields
   -- Derive both the stored identities and the switch arms from one ordered set.
   let closure_targets = checked_closure_targets live
@@ -727,6 +761,10 @@ compile_dex definitions syntax temporary_directory output_directory
     Left explanation => throw (UserError ("dex rejected generated owner: " ++ explanation))
     Right accepted => pure accepted
   let indexed = elem "experimental-indexed-closures" directives
+  let specialize = elem "experimental-specialize-final" directives
+  if specialize && not indexed
+    then throw (UserError "experimental-specialize-final requires experimental-indexed-closures")
+    else pure ()
   if indexed && not (elem "managed-exports" directives)
     then throw (UserError "experimental-indexed-closures requires managed-exports")
     else pure ()
@@ -810,7 +848,7 @@ compile_dex definitions syntax temporary_directory output_directory
             Right accepted => pure accepted
       else do
         methods <- if managed_export_boundary
-          then case managed_exports_plan indexed activity_fields native_services foreigns export_abis reachable checked_definitions of
+          then case managed_exports_plan indexed specialize activity_fields native_services foreigns export_abis reachable checked_definitions of
             Left explanation => throw (UserError ("dex rejected managed exports: " ++ explanation))
             Right accepted => pure accepted.methods
           else case lower_exports integer_less_name calls compiled_abis (anf resolved_compile_data) of
@@ -820,6 +858,7 @@ compile_dex definitions syntax temporary_directory output_directory
         -- declarations; it is not a framework callback declaration.
         let callback_directives = if managed_export_boundary
               then filter (\directive => directive /= "managed-exports" && directive /= "experimental-indexed-closures" &&
+                directive /= "experimental-specialize-final" &&
                 not (isPrefixOf (unpack "jni-map=") (unpack directive)) &&
                 not (isPrefixOf (unpack "managed-field ") (unpack directive))) directives
               else directives

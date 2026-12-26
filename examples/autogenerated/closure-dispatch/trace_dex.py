@@ -187,7 +187,7 @@ class Dex:
                 s.allocations_by_type[kind] += 1
                 s.allocations += 1
                 s.nodes += kind == NODE
-                r[a] = {NODE: list, BIG: Number}[kind]()
+                r[a] = {NODE: list, BIG: Number, "Ljava/lang/StringBuilder;": list}[kind]()
             elif op == 0x62:
                 owner, field_name = self.fields[b]
                 if owner != BIG:
@@ -229,6 +229,20 @@ class Dex:
 
     def _external(self, owner, method, words, s):
         first = words[0]
+        if owner == "Ljava/lang/StringBuilder;":
+            if method == "<init>" and len(words)==1:
+                return
+            if method == "appendCodePoint":
+                first.append(chr(words[1]))
+                return first
+            if method == "toString":
+                return "".join(first)
+        if owner == TEXT and method == "concat":
+            return first + words[1]
+        if owner == "Ljava/lang/Object;" and method == "toString" and isinstance(first, Number):
+            return str(first.value)
+        if owner == BIG and method == "signum":
+            return (first.value > 0) - (first.value < 0)
         if owner == NODE:
             if method == "<init>":
                 if len(words) == 2:

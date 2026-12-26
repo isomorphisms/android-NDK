@@ -23,5 +23,6 @@ git -C "$frontend" rev-parse HEAD > "$sources/closure-frontend.txt"
 sha256sum "$driver" "${driver}_app/idric-dex.so" > "$sources/closure-driver.sha256"
 python3 "$program/build_cases.py" "$driver" "$dexdump" "$sources/closure-dispatch"
 python3 "$program/build_cases.py" "$driver" "$dexdump" "$sources/closure-indexed" --directive experimental-indexed-closures
+python3 "$program/build_cases.py" "$driver" "$dexdump" "$sources/closure-specialized" --directive experimental-indexed-closures --directive experimental-specialize-final
 python3 "$program/verify_cost.py" "$sources"
 cat "$sources/closure-cost/generated.tsv" "$sources/closure-cost/decisions.tsv"

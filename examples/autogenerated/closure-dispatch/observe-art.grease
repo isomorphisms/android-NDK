@@ -34,7 +34,7 @@ for size in 0 136 {
   "$adb" -s "$serial" pull "$remote/$tag.dex" "$evidence/$tag-received.dex"
   cmp "$evidence/$tag.dex" "$evidence/$tag-received.dex"
   sha256sum "$evidence/$tag.dex" >> "$evidence/identities.sha256"
-  for backend in closure-dispatch closure-indexed {
+  for backend in closure-dispatch closure-indexed closure-specialized {
     var name = "$backend-$size"
     var dex = "$sources/$backend/$size/field.dex"
     sha256sum "$dex" >> "$evidence/identities.sha256"

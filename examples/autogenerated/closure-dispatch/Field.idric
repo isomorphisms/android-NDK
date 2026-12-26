@@ -118,6 +118,14 @@ fork_saved saved left right =
 reuse : Int32 → Int32 → Int32 → Int32
 reuse captured left right = fork_saved (combine_three captured) left right
 
+-- A saturated unary function has zero stored arguments.
+increment : Int32 → Int32
+increment value = value + 1
+
+%export "dex:bare"
+bare : Int32 → Int32
+bare value = apply_once increment value
+
 -- OTHER_COMMANDS
 
 main : IO ()

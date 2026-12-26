@@ -146,6 +146,11 @@
     # 231 + 10*242 + 100*233
     const/16 v1, 25951
     if-ne v0, v1, :fail
+    const/16 v0, 41
+    invoke-static {v0}, LIdric/Generated;->bare(I)I
+    move-result v0
+    const/16 v1, 42
+    if-ne v0, v1, :fail
     # BEGIN EXTRA
     const/4 v0, 5
     const/4 v1, 7

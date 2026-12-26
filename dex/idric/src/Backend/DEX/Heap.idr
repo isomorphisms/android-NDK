@@ -1014,13 +1014,15 @@ heap_indexed_apply methods =
   where
     arm : Register -> Label -> (Name, (String, Int)) -> List Instruction
     arm incoming label (_, (method, arity)) =
+      -- Ranges descend when the upper bound is smaller. Arity one has no captures.
+      let slots : List Int = if arity == 1 then [] else [1 .. arity - 1] in
       [ Mark label
       , IntegerConstant (register 1) arity
       , IntegerBranch LessThanInteger (register 0) (register 1) (MkLabel 1)
       , IntegerBranch GreaterThanInteger (register 0) (register 1) (MkLabel 0)
-      ] ++ concatMap (\slot => node_get (register (16 + slot)) (register 9) slot) [1 .. arity - 1] ++
+      ] ++ concatMap (\slot => node_get (register (16 + slot)) (register 9) slot) slots ++
       [ call InvokeStatic generated_type method (replicate (cast arity) object_value) object_value
-          (map (\slot => register (16 + slot)) [1 .. arity - 1] ++ [incoming]) (Just (register 16))
+          (map (\slot => register (16 + slot)) slots ++ [incoming]) (Just (register 16))
       , ReturnObject (register 16)
       ]
 
