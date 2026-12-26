@@ -1,0 +1,132 @@
+module Field
+
+import Data.Text
+
+%default covering
+
+a_step : Int32 → Int32 → Int32
+a_step scalar state = state × 3 + scalar
+
+b_step : Int32 → Int32 → Int32
+b_step scalar state = state × 3 - scalar
+
+apply_once : (Int32 → Int32) → Int32 → Int32
+apply_once operation state = operation state
+
+-- Keep a known caller and an unknown caller of the very same helper.
+known_step : Int32 → Int32 → Int32
+known_step scalar state = apply_once (a_step scalar) state
+
+dynamic_step : Int32 → Int32 → Int32 → Int32
+dynamic_step mode scalar state =
+  if mode < 1
+    then apply_once (a_step scalar) state
+    else apply_once (b_step scalar) state
+
+-- A second negative control. The two extra calls cancel exactly.
+repeat_step : Int32 → Int32 → Int32 → Int32
+repeat_step mode scalar state =
+  dynamic_step mode scalar state +
+  (dynamic_step mode scalar (state + 1) - dynamic_step mode scalar (state + 1))
+
+-- Manual specialization of apply_once at known_step.
+apply_known : Int32 → Int32 → Int32
+apply_known scalar state = a_step scalar state
+
+-- A finite set of two targets permits branching before construction.
+direct_step : Int32 → Int32 → Int32 → Int32
+direct_step mode scalar state =
+  if mode < 1 then a_step scalar state else b_step scalar state
+
+-- The loop itself must not introduce a second higher-order call.
+walk_known : Int32 → List Char → Int32 → Int32 → Int32
+walk_known count characters mode state =
+  if count < 1 then state else
+    case characters of
+      [] ⇒ 0 - 1
+      (character :: rest) ⇒
+        let scalar : Int32 = cast (ord character) in
+          walk_known (count - 1) rest mode (known_step scalar state)
+
+%export "dex:field_known"
+field_known : Int32 → Text → Int32 → Int32
+field_known count input mode = walk_known count (unpack input) mode 1
+
+walk_dynamic : Int32 → List Char → Int32 → Int32 → Int32
+walk_dynamic count characters mode state =
+  if count < 1 then state else
+    case characters of
+      [] ⇒ 0 - 1
+      (character :: rest) ⇒
+        let scalar : Int32 = cast (ord character) in
+          walk_dynamic (count - 1) rest mode (dynamic_step mode scalar state)
+
+%export "dex:field_dynamic"
+field_dynamic : Int32 → Text → Int32 → Int32
+field_dynamic count input mode = walk_dynamic count (unpack input) mode 1
+
+walk_repeated : Int32 → List Char → Int32 → Int32 → Int32
+walk_repeated count characters mode state =
+  if count < 1 then state else
+    case characters of
+      [] ⇒ 0 - 1
+      (character :: rest) ⇒
+        let scalar : Int32 = cast (ord character) in
+          walk_repeated (count - 1) rest mode (repeat_step mode scalar state)
+
+%export "dex:field_repeated"
+field_repeated : Int32 → Text → Int32 → Int32
+field_repeated count input mode = walk_repeated count (unpack input) mode 1
+
+walk_specialized : Int32 → List Char → Int32 → Int32 → Int32
+walk_specialized count characters mode state =
+  if count < 1 then state else
+    case characters of
+      [] ⇒ 0 - 1
+      (character :: rest) ⇒
+        let scalar : Int32 = cast (ord character) in
+          walk_specialized (count - 1) rest mode (apply_known scalar state)
+
+%export "dex:field_specialized"
+field_specialized : Int32 → Text → Int32 → Int32
+field_specialized count input mode = walk_specialized count (unpack input) mode 1
+
+walk_direct : Int32 → List Char → Int32 → Int32 → Int32
+walk_direct count characters mode state =
+  if count < 1 then state else
+    case characters of
+      [] ⇒ 0 - 1
+      (character :: rest) ⇒
+        let scalar : Int32 = cast (ord character) in
+          walk_direct (count - 1) rest mode (direct_step mode scalar state)
+
+%export "dex:field_direct"
+field_direct : Int32 → Text → Int32 → Int32
+field_direct count input mode = walk_direct count (unpack input) mode 1
+
+
+combine_three : Int32 → Int32 → Int32 → Int32
+combine_three captured middle last = captured × 100 + middle × 10 + last
+
+fork_saved : (Int32 → Int32 → Int32) → Int32 → Int32 → Int32
+fork_saved saved left right =
+  let first = saved left
+      second = saved right in
+    apply_once first 1 + apply_once second 2 × 10 + apply_once first 3 × 100
+
+%export "dex:reuse"
+reuse : Int32 → Int32 → Int32 → Int32
+reuse captured left right = fork_saved (combine_three captured) left right
+
+-- A saturated unary function has zero stored arguments.
+increment : Int32 → Int32
+increment value = value + 1
+
+%export "dex:bare"
+bare : Int32 → Int32
+bare value = apply_once increment value
+
+-- OTHER_COMMANDS
+
+main : IO ()
+main = pure ()

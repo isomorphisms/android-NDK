@@ -98,6 +98,7 @@ instruction_registers (InvokeMethod invocation) = do
   Right (words ++ result_registers invocation)
 instruction_registers (IntegerBranch _ left right _) = Right [left, right]
 instruction_registers (ReferenceNullBranch _ reference _) = Right [reference]
+instruction_registers (PackedDispatch selector _) = Right [selector]
 instruction_registers (Goto _) = Right []
 instruction_registers (Goto16 _) = Right []
 instruction_registers (Goto32 _) = Right []
@@ -160,6 +161,7 @@ instruction_staging (CheckCast register _) = Right (register.number > 255, 0)
 instruction_staging (ReferenceNullBranch _ reference _) = Right (reference.number > 255, 0)
 instruction_staging (IntegerBranch _ left right _) =
   Right (left.number > 15 || right.number > 15, 0)
+instruction_staging (PackedDispatch selector _) = Right (selector.number > 255, 0)
 instruction_staging (ThrowObject register) = Right (register.number > 255, 0)
 instruction_staging (MoveException register) = Right (register.number > 255, 0)
 instruction_staging (NewObject destination _) = Right (destination.number > 255, 0)
@@ -461,6 +463,11 @@ place_instruction scratch_start (ReferenceNullBranch condition reference target)
   if input.number <= 255
     then Right [ReferenceNullBranch condition input target]
     else Right [MoveObject scratch_zero input, ReferenceNullBranch condition scratch_zero target]
+place_instruction scratch_start (PackedDispatch selector targets) =
+  let input = shift_register selector in
+  if low_byte_register input
+    then Right [PackedDispatch input targets]
+    else Right [Move scratch_zero input, PackedDispatch scratch_zero targets]
 place_instruction scratch_start instruction@(Goto _) = Right [instruction]
 place_instruction scratch_start instruction@(Goto16 _) = Right [instruction]
 place_instruction scratch_start instruction@(Goto32 _) = Right [instruction]

@@ -404,6 +404,7 @@ data Instruction
   | InvokeMethod InvocationPlan
   | IntegerBranch IntegerCondition Register Register Label
   | ReferenceNullBranch ReferenceNullCondition Register Label
+  | PackedDispatch Register (List Label)
   | Goto Label
   | Goto16 Label
   | Goto32 Label
@@ -487,6 +488,8 @@ Show Instruction where
     show right ++ ", " ++ show target
   show (ReferenceNullBranch condition reference target) =
     show condition ++ " " ++ show reference ++ ", " ++ show target
+  show (PackedDispatch selector targets) =
+    "packed-switch " ++ show selector ++ " from 0 " ++ show targets ++ " default fallthrough"
   show (Goto target) = "goto " ++ show target
   show (Goto16 target) = "goto/16 " ++ show target
   show (Goto32 target) = "goto/32 " ++ show target

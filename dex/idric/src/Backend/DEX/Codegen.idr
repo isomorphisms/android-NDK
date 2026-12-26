@@ -439,10 +439,10 @@ managed_abis next ((name, definition) :: rest) =
     _ => managed_abis next rest
 
 private
-managed_methods : List JNIService -> List (Name, DEXForeign) -> List (Name, (String, Int)) ->
+managed_methods : Maybe (List (Name, Int)) -> List JNIService -> List (Name, DEXForeign) -> List (Name, (String, Int)) ->
   List (Name, Administrative_Normal_Form_Definition) -> Either String (List MethodPlan)
-managed_methods services foreigns abis definitions = do
-  (tail_names, tail_methods) <- heap_tail_methods abis definitions
+managed_methods indices services foreigns abis definitions = do
+  (tail_names, tail_methods) <- heap_tail_methods_with_indices indices abis definitions
   ordinary_methods <- lower_remaining tail_names definitions
   Right (tail_methods ++ ordinary_methods)
   where
@@ -459,7 +459,7 @@ managed_methods services foreigns abis definitions = do
               Make_Administrative_Normal_Form_Foreign_Function {} => case lookup name foreigns of
                 Just foreign => managed_foreign_bridge method foreign
                 Nothing => heap_foreign_linked services method definition
-              _ => heap_method abis name method definition) of
+              _ => heap_method_with_indices indices abis name method definition) of
                 Left explanation => Left ("In " ++ show name ++ ": " ++ explanation)
                 Right accepted => Right accepted
             Right (lowered :: more)
@@ -482,7 +482,7 @@ managed_plan program_name native [entry] reachable definitions = do
   -- A supplied map describes available native services, not an instruction to
   -- load an otherwise unused library or retain every declaration in the map.
   let services = filter (\service => any (uses_service service.convention . snd) live) (maybe [] snd native)
-  methods <- managed_methods services [] abis live
+  methods <- managed_methods Nothing services [] abis live
   (checked, arity) <- maybe (Left "Managed DEX entry has no checked body") Right (lookup entry.internal_name abis)
   -- Optimization may leave a zero-argument checked body returning its World
   -- closure. Reuse the qualified export bridge to saturate that closure;
@@ -513,24 +513,63 @@ managed_plan program_name native [entry] reachable definitions = do
     uses_service _ _ = False
 managed_plan _ _ _ _ _ = Left "Managed command execution requires exactly one IO export"
 
+-- A deliberately small proof for private whole-body forwarders. No change
+-- to exported definitions, the shared helper, branch joins or escaping uses.
+private
+forwards_application : Administrative_Normal_Form_Definition -> Bool
+forwards_application (Make_Administrative_Normal_Form_Function [f, x]
+    (Administrative_Normal_Form_Closure_Application _ Nothing
+      (Administrative_Normal_Form_Local_Variable actual_f)
+      (Administrative_Normal_Form_Local_Variable actual_x))) =
+  f /= x && actual_f == f && actual_x == x
+forwards_application _ = False
+
+private
+specialize_final : List Name -> List (Name, Administrative_Normal_Form_Definition) ->
+  (Name, Administrative_Normal_Form_Definition) -> (Name, Administrative_Normal_Form_Definition)
+specialize_final public_names graph original@(caller, Make_Administrative_Normal_Form_Function args
+    (Administrative_Normal_Form_Binding _ slot
+      (Administrative_Normal_Form_Partial_Application _ target 1 captures)
+      (Administrative_Normal_Form_Named_Function_Application fc Nothing forwarder
+        [Administrative_Normal_Form_Local_Variable supplied, last_argument]))) =
+  if elem caller public_names || supplied /= slot ||
+     elem (Administrative_Normal_Form_Local_Variable slot) (last_argument :: captures) ||
+     not (maybe False forwards_application (lookup forwarder graph))
+    then original
+    else case lookup target graph of
+      Just (Make_Administrative_Normal_Form_Function formal_args _) =>
+        if length formal_args == S (length captures)
+          then (caller, Make_Administrative_Normal_Form_Function args
+            (Administrative_Normal_Form_Named_Function_Application fc Nothing target
+              (captures ++ [last_argument])))
+          else original
+      _ => original
+specialize_final _ _ original = original
+
 -- Explicit qualification lane for checked heap semantics behind the existing
 -- framework/scalar ABI. Ordinary source data never acquires a foreign ABI.
 private
-managed_exports_plan : List ManagedActivityField -> Maybe (JNILibrarySource, List JNIService) -> List (Name, DEXForeign) ->
+managed_exports_plan : Bool -> Bool -> List ManagedActivityField -> Maybe (JNILibrarySource, List JNIService) -> List (Name, DEXForeign) ->
   List ExportABI -> List Name -> List (Name, Administrative_Normal_Form_Definition) ->
   Either String FilePlan
-managed_exports_plan fields native foreigns exports reachable definitions = do
-  let live = filter (\definition => elem (fst definition) reachable) definitions
+managed_exports_plan indexed specialize fields native foreigns exports reachable definitions = do
+  let graph = filter (\definition => elem (fst definition) reachable) definitions
+  let live = if specialize then map (specialize_final (map internal_name exports) graph) graph else graph
   let abis = managed_abis 0 live ++ activity_field_abis fields
-  methods <- managed_methods (maybe [] snd native) foreigns abis live
+  -- Derive both the stored identities and the switch arms from one ordered set.
+  let closure_targets = checked_closure_targets live
+  let closure_abis = filter (\binding => elem (fst binding) closure_targets) abis
+  let indices : Maybe (List (Name, Int)) = if indexed
+        then Just (zip (map fst closure_abis) [0 .. cast (length closure_abis) - 1])
+        else Nothing
+  let application = if indexed then heap_indexed_apply closure_abis else heap_apply closure_abis
+  methods <- managed_methods indices (maybe [] snd native) foreigns abis live
   bridges <- traverse (bridge abis) exports
   let native_methods = maybe [] (\mapping => jni_library_initializer (fst mapping) :: map heap_native (snd mapping)) native
   -- Public exports admit only checked scalars and opaque SDK references.
   -- Their managed closures originate in the same checked partial applications
   -- as command entries. Direct-call definitions need no dispatcher branch.
-  let closure_targets = checked_closure_targets live
-  let closure_abis = filter (\binding => elem (fst binding) closure_targets) abis
-  let all_methods = methods ++ activity_field_methods fields ++ [heap_apply closure_abis, heap_match_failure,
+  let all_methods = methods ++ activity_field_methods fields ++ [application, heap_match_failure,
         heap_exact_number False, heap_exact_number True, heap_character, heap_text_number, heap_text_compare] ++ bridges ++ native_methods
   case find_duplicate_name (map method_name all_methods) of
     Just name => Left ("Managed framework/generated method name collision: " ++ name)
@@ -622,7 +661,7 @@ managed_text_plan [entry] reachable definitions = do
   if arity /= 1
     then Left "Managed pure Text export source and ANF arity disagree"
     else Right ()
-  methods <- managed_methods [] [] abis live
+  methods <- managed_methods Nothing [] [] abis live
   let closure_targets = checked_closure_targets live
   let closure_abis = filter (\binding => elem (fst binding) closure_targets) abis
   let all_methods = methods ++ [heap_apply closure_abis, heap_match_failure,
@@ -721,6 +760,14 @@ compile_dex definitions syntax temporary_directory output_directory
   (generated_owner, directives) <- case select_generated_owner declared_directives of
     Left explanation => throw (UserError ("dex rejected generated owner: " ++ explanation))
     Right accepted => pure accepted
+  let indexed = elem "experimental-indexed-closures" directives
+  let specialize = elem "experimental-specialize-final" directives
+  if specialize && not indexed
+    then throw (UserError "experimental-specialize-final requires experimental-indexed-closures")
+    else pure ()
+  if indexed && not (elem "managed-exports" directives)
+    then throw (UserError "experimental-indexed-closures requires managed-exports")
+    else pure ()
   native_services <- load_jni_services directives
   framework_domains <- resolve_external_domains foreigns
   native_constraints <- case native_external_constraints (maybe [] snd native_services) (anf resolved_compile_data) of
@@ -801,7 +848,7 @@ compile_dex definitions syntax temporary_directory output_directory
             Right accepted => pure accepted
       else do
         methods <- if managed_export_boundary
-          then case managed_exports_plan activity_fields native_services foreigns export_abis reachable checked_definitions of
+          then case managed_exports_plan indexed specialize activity_fields native_services foreigns export_abis reachable checked_definitions of
             Left explanation => throw (UserError ("dex rejected managed exports: " ++ explanation))
             Right accepted => pure accepted.methods
           else case lower_exports integer_less_name calls compiled_abis (anf resolved_compile_data) of
@@ -810,7 +857,8 @@ compile_dex definitions syntax temporary_directory output_directory
         -- The JNI map was independently parsed above. It selects native
         -- declarations; it is not a framework callback declaration.
         let callback_directives = if managed_export_boundary
-              then filter (\directive => directive /= "managed-exports" &&
+              then filter (\directive => directive /= "managed-exports" && directive /= "experimental-indexed-closures" &&
+                directive /= "experimental-specialize-final" &&
                 not (isPrefixOf (unpack "jni-map=") (unpack directive)) &&
                 not (isPrefixOf (unpack "managed-field ") (unpack directive))) directives
               else directives

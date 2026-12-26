@@ -144,6 +144,7 @@ render_instruction (IntegerBranch condition left right target) =
   show condition ++ " " ++ show left ++ ", " ++ show right ++ ", " ++ show target
 render_instruction (ReferenceNullBranch condition reference target) =
   show condition ++ " " ++ show reference ++ ", " ++ show target
+render_instruction (PackedDispatch selector _) = "packed-switch " ++ show selector ++ ", "
 render_instruction (Goto target) = "goto " ++ show target
 render_instruction (Goto16 target) = "goto/16 " ++ show target
 render_instruction (Goto32 target) = "goto/32 " ++ show target
@@ -179,12 +180,30 @@ render_method method =
        framework_descriptor method.result_type
      ] ++ (if native_method method.mode then [] else
        ["    .registers " ++ show method.register_count, ""]) ++
-     map render_line method.instructions ++
+     render_lines 0 method.instructions ++
      [ ".end method", "" ])
   where
-    render_line : Instruction -> String
-    render_line instruction@(Mark _) = render_instruction instruction
-    render_line instruction = "    " ++ render_instruction instruction
+    render_line : Int -> Instruction -> String
+    render_line address instruction@(Mark _) = render_instruction instruction
+    render_line address instruction@(PackedDispatch _ targets) =
+      let table_label = ":packed_table_" ++ show address
+          default_label = ":packed_default_" ++ show address
+          odd_start = address `mod` 2 == 1
+       in "    " ++ render_instruction instruction ++ table_label ++
+          "\n    goto/32 " ++ default_label ++
+          (if odd_start then "\n    nop" else "") ++
+          "\n" ++ table_label ++ "\n    .packed-switch 0x0" ++
+          concat (map (\target => "\n        " ++ show target) targets) ++
+          "\n    .end packed-switch" ++
+          (if odd_start then "" else "\n    nop") ++ "\n" ++ default_label
+    render_line address instruction = "    " ++ render_instruction instruction
+
+    render_lines : Int -> List Instruction -> List String
+    render_lines address [] = []
+    render_lines address (instruction :: rest) =
+      case instruction_width instruction of
+        Left message => ["    # Invalid finalized instruction " ++ message]
+        Right width => render_line address instruction :: render_lines (address + width) rest
 
 ||| No placement or relaxation occurs here. The compiler passes the same
 ||| finalized value to this renderer, its plan writer, and binary emission.
