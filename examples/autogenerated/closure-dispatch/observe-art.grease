@@ -41,6 +41,10 @@ for size in 0 136 {
     "$adb" -s "$serial" push "$dex" "$remote/$name.dex"
     "$adb" -s "$serial" pull "$remote/$name.dex" "$evidence/$name-received.dex"
     cmp "$dex" "$evidence/$name-received.dex"
+    # Keep the six shell processes apart on a freshly booted emulator.
+    # The pause is outside the sample. Never pool partial batches or retry
+    # a wrong answer, a verifier error, a timeout or an unexplained failure.
+    sleep 4
     try {
       timeout 90 "$adb" -s "$serial" shell -T \
         "CLASSPATH=$remote/$name.dex:$remote/$tag.dex app_process /system/bin acceptance.FieldObserver" \
@@ -49,6 +53,33 @@ for size in 0 136 {
     var status = _error.code
     printf '%s\n' "$status" > "$evidence/$name.exit"
     cat "$evidence/$name.txt"
+    if (status === 137) {
+      # An external kill can interrupt a healthy process. Retain it even
+      # on recovery. Only a standalone kill record and valid samples qualify.
+      awk -F '\t' '
+        /^Killed[[:space:]]*$/ { killed++; next }
+        $1 != "sample" || NF != 7 || killed ||
+            $2 !~ /^(known|dynamic|repeated|specialized|direct)$/ ||
+            $3 !~ /^[01]$/ || ($2 ~ /^(known|specialized)$/ && $3 != 0) ||
+            $4 !~ /^[123]$/ || seen[$2,$3,$4]++ || $5 !~ /^[0-9]+$/ ||
+            $6 !~ /^[0-9]+$/ || $7 !~ /^[0-9]+$/ || $7 <= 0 || $6-$5 != $7 { exit 1 }
+        END { if (killed != 1) exit 1 }
+      ' "$evidence/$name.txt"
+      echo "::warning::ART process killed for $name. Retaining partial evidence and restarting this case once."
+      mv "$evidence/$name.txt" "$evidence/$name.interrupted"
+      mv "$evidence/$name.exit" "$evidence/$name.interrupted-exit"
+      "$adb" -s "$serial" shell cat /proc/meminfo > "$evidence/$name.meminfo"
+      "$adb" -s "$serial" logcat -d -t 200 -s lowmemorykiller lmkd ActivityManager > "$evidence/$name.diagnostics"
+      sleep 10
+      try {
+        timeout 90 "$adb" -s "$serial" shell -T \
+          "CLASSPATH=$remote/$name.dex:$remote/$tag.dex app_process /system/bin acceptance.FieldObserver" \
+          > "$evidence/$name.txt" 2>&1
+      }
+      setvar status = _error.code
+      printf '%s\n' "$status" > "$evidence/$name.exit"
+      cat "$evidence/$name.txt"
+    }
     if (status !== 0) { echo "FAIL ART exit for $name" >&2; exit 1 }
     rg -x -F 'PASS checked closure fields on ART' "$evidence/$name.txt"
     # Three measured batches after one warm batch, 8 variant/mode pairs.

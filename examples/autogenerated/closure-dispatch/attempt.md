@@ -78,6 +78,13 @@ process-wide bytes-allocated delta spans eight checked calls after warmup.
 It includes counter and runtime activity. It cannot identify retained or
 peak memory or time on a physical phone.
 
+Two emulator attempts ended in exit 137 with a bare Killed line at different
+points. The cause was not reported. Space launches four seconds apart outside
+the measurement interval. Only that specific exit and output shape permit
+one restart of the whole case after collecting diagnostics. Preserve the
+interrupted output, issue a warning and require all 24 rows and the success
+marker in one process. Never combine partial intervals or retry an assertion.
+
 ## Why the three paths differ
 
 The indexed compiler assigns dense tags from exactly the same checked
