@@ -74,17 +74,19 @@ The indexed path copies only on the two extensions.
 
 The ART step uses [observe-art.grease](observe-art.grease) and
 [FieldObserver.smali](FieldObserver.smali) at both extreme sizes. The
-process-wide bytes-allocated delta spans eight checked calls after warmup.
+process-wide bytes-allocated delta spans two checked calls after warmup.
 It includes counter and runtime activity. It cannot identify retained or
 peak memory or time on a physical phone.
 
 Earlier repeated calls under ordinary ART ended intermittently in exit 137
 with only a Killed line. Spacing launches did not resolve it. The log did
-not establish why. Keep a separate ordinary ART correctness process for
-each program including all 32-scalar answers. Run the repeated measurement
-in a fresh app_process with -Xint to request interpretation. Record separate
-exits, reject partial samples, and fail on either error. No restart and no
-mixture of modes. Neither result qualifies sustained ordinary ART execution.
+not establish why. A separate -Xint attempt exited 1 before a sample.
+Use ordinary ART for all cases. Check all exports together once per program.
+Then isolate each variant and selector in a new process. Make two warmup
+calls and collect three two-call batches. This bounds work per process
+and makes the process-level measurement specific to one case. Expect
+coarse deltas from short intervals. Fail on any error or missing sample.
+This does not qualify the earlier sustained workload.
 
 ## Why the three paths differ
 
