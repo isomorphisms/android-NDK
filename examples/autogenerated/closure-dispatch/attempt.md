@@ -78,12 +78,13 @@ process-wide bytes-allocated delta spans eight checked calls after warmup.
 It includes counter and runtime activity. It cannot identify retained or
 peak memory or time on a physical phone.
 
-Two emulator attempts ended in exit 137 with a bare Killed line at different
-points. The cause was not reported. Space launches four seconds apart outside
-the measurement interval. Only that specific exit and output shape permit
-one restart of the whole case after collecting diagnostics. Preserve the
-interrupted output, issue a warning and require all 24 rows and the success
-marker in one process. Never combine partial intervals or retry an assertion.
+Earlier repeated calls under ordinary ART ended intermittently in exit 137
+with only a Killed line. Spacing launches did not resolve it. The log did
+not establish why. Keep a separate ordinary ART correctness process for
+each program including all 32-scalar answers. Run the repeated measurement
+in a fresh app_process with -Xint to request interpretation. Record separate
+exits, reject partial samples, and fail on either error. No restart and no
+mixture of modes. Neither result qualifies sustained ordinary ART execution.
 
 ## Why the three paths differ
 

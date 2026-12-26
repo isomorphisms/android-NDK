@@ -1,6 +1,8 @@
 .class public final Lacceptance/FieldObserver;
 .super Ljava/lang/Object;
 
+.field private static smoke:Z
+
 # Independent observer only. The five exports reside in the unchanged candidate.
 .method private static check(IILjava/lang/String;II)V
     .locals 2
@@ -62,6 +64,11 @@
     .locals 9
     const/16 v0, 32
     const-string v1, "A𝄞BCA𝄞BCA𝄞BCA𝄞BCA𝄞BCA𝄞BCA𝄞BCA𝄞BC"
+    sget-boolean v2, Lacceptance/FieldObserver;->smoke:Z
+    if-eqz v2, :measure
+    invoke-static {p0, v0, v1, p2, p3}, Lacceptance/FieldObserver;->check(IILjava/lang/String;II)V
+    return-void
+  :measure
     const/4 v2, 0
   :sample
     invoke-static {}, Lacceptance/FieldObserver;->allocated()J
@@ -138,6 +145,11 @@
 
 .method public static main([Ljava/lang/String;)V
     .locals 4
+    array-length v0, p0
+    if-eqz v0, :full
+    const/4 v0, 1
+    sput-boolean v0, Lacceptance/FieldObserver;->smoke:Z
+  :full
     const/4 v0, 2
     const/4 v1, 3
     const/4 v2, 4
