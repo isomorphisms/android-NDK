@@ -2,6 +2,7 @@
 import csv
 import hashlib
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -92,7 +93,7 @@ def validate(lines, schedule, collect, strict):
     return len(rows), bad, complete and order == expected
 
 
-def plans():
+def baseline():
     # Exact observer vs the single branch edit. Balance which goes first.
     for rep in range(4):
         modes = ["strict", "record"][::(-1 if rep % 2 else 1)]
@@ -111,7 +112,39 @@ def plans():
                 yield name, lane, n, seq, collect, limit
 
 
-def run(adb, root):
+def limits():
+    # A requested Xmx was ineffective in the baseline. Verify the ART growth limit.
+    for megabytes in (64, 256):
+        limit = f"-XX:HeapGrowthLimit={megabytes}m"
+        for rep in range(2):
+            for lane, n in CASES[::(-1 if rep else 1)]:
+                for mode in ["strict", "record"][::(-1 if rep else 1)]:
+                    yield f"{mode}{megabytes}_{rep}", lane, n, "", False, limit
+        for lane, n in CASES:
+            for mode, seq, collect in [("natural", SCHEDULE, False),
+                                       ("collect", SCHEDULE, True),
+                                       ("repeated", "4"*8, False)]:
+                if n or mode == "natural":
+                    yield f"{mode}{megabytes}", lane, n, seq, collect, limit
+
+
+def self_kill(log, pid):
+    # Require the managed stack and the self-directed SIGKILL from the same PID.
+    match = re.compile(rf"^\s*\d+\.\d+\s+{pid}\s+{pid}\s+")
+    lines = [line for line in log if match.match(line)]
+    evidence = ["Calling main entry acceptance.FieldObserver", "FATAL EXCEPTION: main",
+                "java.lang.AssertionError: Non-increasing ART allocation counter",
+                "at acceptance.FieldObserver.samples(", f"Sending signal. PID: {pid} SIG: 9"]
+    found = []
+    for line in lines:
+        if evidence[len(found)] in line:
+            found.append(line.strip())
+            if len(found) == len(evidence):
+                return found
+    return []
+
+
+def run(adb, root, plans):
     def command(*args):
         return subprocess.check_output(adb + list(args), timeout=25)
     props = {}
@@ -130,12 +163,12 @@ def run(adb, root):
             raise ValueError("remote DEX mismatch")
     raw = root / "raw"
     raw.mkdir()
-    failures = []
+    failures, interrupted = [], {}
     with Monitor(adb, root) as mon, (root / "runs.tsv").open("x", buffering=1) as out:
         print("case\tpid\tstart_ns\tend_ns\texit\trows\tnonpositive\tstate", file=out)
         for mode, lane, n, seq, collect, limit in plans():
             label = f"{mode}-{lane}-{n}"
-            observer = "probe" if seq else f"{mode[:-1]}-{n}"
+            observer = "probe" if seq else ("strict" if mode.startswith("strict") else "record") + f"-{n}"
             args = f" {seq} {int(collect)}" if seq else ""
             # exec keeps the printed shell PID. No timeout wrapping inside the guest.
             launch = (f"echo PID $$; CLASSPATH={remote}/closure-{lane}-{n}.dex:{remote}/{observer}.dex "
@@ -167,13 +200,25 @@ def run(adb, root):
             record = [label, pid, start, time.time_ns(), status, rows, bad, state]
             print(*record, sep="\t", file=out)
             print(*record, sep="\t", flush=True)
+            if state == "complete" and seq and plans is limits:
+                maximum = {int(s.split("\t")[-2]) for s in lines
+                           if s.startswith(("batch\t", "start\t", "requested\t"))}
+                if maximum != {int(limit.split("=")[1][:-1]) * 1024**2}:
+                    print("Ineffective limit", limit, maximum, label, flush=True)
+                    failures.append(label)
             if state != "complete":
                 # A 137 from the old observer is an outcome, never a successful field run.
-                if not (mode.startswith("strict") and status == 137 and state == "interrupted"):
+                if mode.startswith("strict") and status == 137 and state == "interrupted" and pid:
+                    interrupted[label] = pid
+                else:
                     failures.append(label)
                 if status < 0:
                     raise RuntimeError("host adb killed, stop to avoid overlapping targets")
         time.sleep(1)
+    log = (root / "monitor/logcat.log").read_text(errors="replace").splitlines()
+    for label, pid in interrupted.items():
+        if not self_kill(log, pid):
+            failures.append(label)
     if failures:
         raise RuntimeError("incomplete controls or probes: " + ", ".join(failures))
 
@@ -182,7 +227,8 @@ if __name__ == "__main__":
     root = Path(sys.argv[2]).resolve()
     if sys.argv[1] == "prepare":
         prepare(Path(sys.argv[3]), root)
-    elif sys.argv[1] == "run":
-        run([os.environ["ANDROID_HOME"] + "/platform-tools/adb", "-s", "emulator-5554"], root)
+    elif sys.argv[1] in ("run", "limits"):
+        run([os.environ["ANDROID_HOME"] + "/platform-tools/adb", "-s", "emulator-5554"], root,
+            limits if sys.argv[1] == "limits" else baseline)
     else:
-        raise SystemExit("prepare EVIDENCE ARCHIVE | run EVIDENCE")
+        raise SystemExit("prepare EVIDENCE ARCHIVE | run EVIDENCE | limits EVIDENCE")
