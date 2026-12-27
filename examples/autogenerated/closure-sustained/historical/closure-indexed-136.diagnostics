@@ -1,0 +1,7 @@
+--------- beginning of main
+--------- beginning of system
+12-26 09:23:31.322  1904  1931 I ActivityManager: Start proc 3753:com.android.keychain/1000 for service {com.android.keychain/com.android.keychain.KeyChainService}
+12-26 09:23:31.331  1904  3611 I ActivityManager: Killing 3144:com.android.camera2/u0a113 (adj 985): empty #17
+12-26 09:23:31.333  1904  3611 I ActivityManager: Killing 3122:com.android.calendar/u0a104 (adj 985): empty #18
+12-26 09:23:31.350  1904  3611 I ActivityManager: Killing 3180:com.android.contacts/u0a95 (adj 985): empty #17
+--------- beginning of crash

@@ -1,0 +1,91 @@
+ram_mib	case	pid	logcat
+2048	strict64_0-indexed-0	3466	1798336614.755  3466  3466 D AndroidRuntime: Calling main entry acceptance.FieldObserver
+2048	strict64_0-indexed-0	3466	1798336615.110  3466  3466 E AndroidRuntime: FATAL EXCEPTION: main
+2048	strict64_0-indexed-0	3466	1798336615.110  3466  3466 E AndroidRuntime: java.lang.AssertionError: Non-increasing ART allocation counter
+2048	strict64_0-indexed-0	3466	"1798336615.110  3466  3466 E AndroidRuntime: 	at acceptance.FieldObserver.samples(Unknown Source:32)"
+2048	strict64_0-indexed-0	3466	1798336615.111  3466  3466 I Process : Sending signal. PID: 3466 SIG: 9
+2048	strict64_0-specialized-136	3629	1798336618.732  3629  3629 D AndroidRuntime: Calling main entry acceptance.FieldObserver
+2048	strict64_0-specialized-136	3629	1798336618.890  3629  3629 E AndroidRuntime: FATAL EXCEPTION: main
+2048	strict64_0-specialized-136	3629	1798336618.890  3629  3629 E AndroidRuntime: java.lang.AssertionError: Non-increasing ART allocation counter
+2048	strict64_0-specialized-136	3629	"1798336618.890  3629  3629 E AndroidRuntime: 	at acceptance.FieldObserver.samples(Unknown Source:32)"
+2048	strict64_0-specialized-136	3629	1798336618.891  3629  3629 I Process : Sending signal. PID: 3629 SIG: 9
+2048	strict64_1-specialized-136	3673	1798336619.657  3673  3673 D AndroidRuntime: Calling main entry acceptance.FieldObserver
+2048	strict64_1-specialized-136	3673	1798336619.835  3673  3673 E AndroidRuntime: FATAL EXCEPTION: main
+2048	strict64_1-specialized-136	3673	1798336619.835  3673  3673 E AndroidRuntime: java.lang.AssertionError: Non-increasing ART allocation counter
+2048	strict64_1-specialized-136	3673	"1798336619.835  3673  3673 E AndroidRuntime: 	at acceptance.FieldObserver.samples(Unknown Source:32)"
+2048	strict64_1-specialized-136	3673	1798336619.835  3673  3673 I Process : Sending signal. PID: 3673 SIG: 9
+2048	strict64_1-indexed-136	3703	1798336620.247  3703  3703 D AndroidRuntime: Calling main entry acceptance.FieldObserver
+2048	strict64_1-indexed-136	3703	1798336620.328  3703  3703 E AndroidRuntime: FATAL EXCEPTION: main
+2048	strict64_1-indexed-136	3703	1798336620.328  3703  3703 E AndroidRuntime: java.lang.AssertionError: Non-increasing ART allocation counter
+2048	strict64_1-indexed-136	3703	"1798336620.328  3703  3703 E AndroidRuntime: 	at acceptance.FieldObserver.samples(Unknown Source:32)"
+2048	strict64_1-indexed-136	3703	1798336620.328  3703  3703 I Process : Sending signal. PID: 3703 SIG: 9
+2048	strict64_1-indexed-0	3791	1798336622.527  3791  3791 D AndroidRuntime: Calling main entry acceptance.FieldObserver
+2048	strict64_1-indexed-0	3791	1798336622.734  3791  3791 E AndroidRuntime: FATAL EXCEPTION: main
+2048	strict64_1-indexed-0	3791	1798336622.734  3791  3791 E AndroidRuntime: java.lang.AssertionError: Non-increasing ART allocation counter
+2048	strict64_1-indexed-0	3791	"1798336622.734  3791  3791 E AndroidRuntime: 	at acceptance.FieldObserver.samples(Unknown Source:32)"
+2048	strict64_1-indexed-0	3791	1798336622.734  3791  3791 I Process : Sending signal. PID: 3791 SIG: 9
+2048	strict256_0-dispatch-136	4231	1798336646.173  4231  4231 D AndroidRuntime: Calling main entry acceptance.FieldObserver
+2048	strict256_0-dispatch-136	4231	1798336646.603  4231  4231 E AndroidRuntime: FATAL EXCEPTION: main
+2048	strict256_0-dispatch-136	4231	1798336646.603  4231  4231 E AndroidRuntime: java.lang.AssertionError: Non-increasing ART allocation counter
+2048	strict256_0-dispatch-136	4231	"1798336646.603  4231  4231 E AndroidRuntime: 	at acceptance.FieldObserver.samples(Unknown Source:32)"
+2048	strict256_0-dispatch-136	4231	1798336646.604  4231  4231 I Process : Sending signal. PID: 4231 SIG: 9
+2048	strict256_0-indexed-136	4271	1798336647.269  4271  4271 D AndroidRuntime: Calling main entry acceptance.FieldObserver
+2048	strict256_0-indexed-136	4271	1798336647.344  4271  4271 E AndroidRuntime: FATAL EXCEPTION: main
+2048	strict256_0-indexed-136	4271	1798336647.344  4271  4271 E AndroidRuntime: java.lang.AssertionError: Non-increasing ART allocation counter
+2048	strict256_0-indexed-136	4271	"1798336647.344  4271  4271 E AndroidRuntime: 	at acceptance.FieldObserver.samples(Unknown Source:32)"
+2048	strict256_0-indexed-136	4271	1798336647.345  4271  4271 I Process : Sending signal. PID: 4271 SIG: 9
+2048	strict256_0-specialized-136	4299	1798336647.818  4299  4299 D AndroidRuntime: Calling main entry acceptance.FieldObserver
+2048	strict256_0-specialized-136	4299	1798336647.895  4299  4299 E AndroidRuntime: FATAL EXCEPTION: main
+2048	strict256_0-specialized-136	4299	1798336647.895  4299  4299 E AndroidRuntime: java.lang.AssertionError: Non-increasing ART allocation counter
+2048	strict256_0-specialized-136	4299	"1798336647.895  4299  4299 E AndroidRuntime: 	at acceptance.FieldObserver.samples(Unknown Source:32)"
+2048	strict256_0-specialized-136	4299	1798336647.896  4299  4299 I Process : Sending signal. PID: 4299 SIG: 9
+2048	strict256_1-specialized-136	4341	1798336648.666  4341  4341 D AndroidRuntime: Calling main entry acceptance.FieldObserver
+2048	strict256_1-specialized-136	4341	1798336648.850  4341  4341 E AndroidRuntime: FATAL EXCEPTION: main
+2048	strict256_1-specialized-136	4341	1798336648.850  4341  4341 E AndroidRuntime: java.lang.AssertionError: Non-increasing ART allocation counter
+2048	strict256_1-specialized-136	4341	"1798336648.850  4341  4341 E AndroidRuntime: 	at acceptance.FieldObserver.samples(Unknown Source:32)"
+2048	strict256_1-specialized-136	4341	1798336648.851  4341  4341 I Process : Sending signal. PID: 4341 SIG: 9
+2048	strict256_1-indexed-0	4457	1798336651.729  4457  4457 D AndroidRuntime: Calling main entry acceptance.FieldObserver
+2048	strict256_1-indexed-0	4457	1798336651.878  4457  4457 E AndroidRuntime: FATAL EXCEPTION: main
+2048	strict256_1-indexed-0	4457	1798336651.878  4457  4457 E AndroidRuntime: java.lang.AssertionError: Non-increasing ART allocation counter
+2048	strict256_1-indexed-0	4457	"1798336651.878  4457  4457 E AndroidRuntime: 	at acceptance.FieldObserver.samples(Unknown Source:32)"
+2048	strict256_1-indexed-0	4457	1798336651.879  4457  4457 I Process : Sending signal. PID: 4457 SIG: 9
+4096	strict64_0-indexed-0	3376	1798336703.177  3376  3376 D AndroidRuntime: Calling main entry acceptance.FieldObserver
+4096	strict64_0-indexed-0	3376	1798336703.540  3376  3376 E AndroidRuntime: FATAL EXCEPTION: main
+4096	strict64_0-indexed-0	3376	1798336703.540  3376  3376 E AndroidRuntime: java.lang.AssertionError: Non-increasing ART allocation counter
+4096	strict64_0-indexed-0	3376	"1798336703.540  3376  3376 E AndroidRuntime: 	at acceptance.FieldObserver.samples(Unknown Source:32)"
+4096	strict64_0-indexed-0	3376	1798336703.541  3376  3376 I Process : Sending signal. PID: 3376 SIG: 9
+4096	strict64_1-specialized-0	3748	1798336710.556  3748  3748 D AndroidRuntime: Calling main entry acceptance.FieldObserver
+4096	strict64_1-specialized-0	3748	1798336710.696  3748  3748 E AndroidRuntime: FATAL EXCEPTION: main
+4096	strict64_1-specialized-0	3748	1798336710.696  3748  3748 E AndroidRuntime: java.lang.AssertionError: Non-increasing ART allocation counter
+4096	strict64_1-specialized-0	3748	"1798336710.696  3748  3748 E AndroidRuntime: 	at acceptance.FieldObserver.samples(Unknown Source:32)"
+4096	strict64_1-specialized-0	3748	1798336710.696  3748  3748 I Process : Sending signal. PID: 3748 SIG: 9
+4096	strict256_0-dispatch-0	4120	1798336731.523  4120  4120 D AndroidRuntime: Calling main entry acceptance.FieldObserver
+4096	strict256_0-dispatch-0	4120	1798336731.580  4120  4120 E AndroidRuntime: FATAL EXCEPTION: main
+4096	strict256_0-dispatch-0	4120	1798336731.580  4120  4120 E AndroidRuntime: java.lang.AssertionError: Non-increasing ART allocation counter
+4096	strict256_0-dispatch-0	4120	"1798336731.580  4120  4120 E AndroidRuntime: 	at acceptance.FieldObserver.samples(Unknown Source:32)"
+4096	strict256_0-dispatch-0	4120	1798336731.580  4120  4120 I Process : Sending signal. PID: 4120 SIG: 9
+4096	strict256_0-indexed-0	4148	1798336731.948  4148  4148 D AndroidRuntime: Calling main entry acceptance.FieldObserver
+4096	strict256_0-indexed-0	4148	1798336732.001  4148  4148 E AndroidRuntime: FATAL EXCEPTION: main
+4096	strict256_0-indexed-0	4148	1798336732.001  4148  4148 E AndroidRuntime: java.lang.AssertionError: Non-increasing ART allocation counter
+4096	strict256_0-indexed-0	4148	"1798336732.001  4148  4148 E AndroidRuntime: 	at acceptance.FieldObserver.samples(Unknown Source:32)"
+4096	strict256_0-indexed-0	4148	1798336732.002  4148  4148 I Process : Sending signal. PID: 4148 SIG: 9
+4096	strict256_0-specialized-0	4176	1798336732.368  4176  4176 D AndroidRuntime: Calling main entry acceptance.FieldObserver
+4096	strict256_0-specialized-0	4176	1798336732.494  4176  4176 E AndroidRuntime: FATAL EXCEPTION: main
+4096	strict256_0-specialized-0	4176	1798336732.494  4176  4176 E AndroidRuntime: java.lang.AssertionError: Non-increasing ART allocation counter
+4096	strict256_0-specialized-0	4176	"1798336732.494  4176  4176 E AndroidRuntime: 	at acceptance.FieldObserver.samples(Unknown Source:32)"
+4096	strict256_0-specialized-0	4176	1798336732.494  4176  4176 I Process : Sending signal. PID: 4176 SIG: 9
+4096	strict256_0-indexed-136	4236	1798336734.049  4236  4236 D AndroidRuntime: Calling main entry acceptance.FieldObserver
+4096	strict256_0-indexed-136	4236	1798336734.172  4236  4236 E AndroidRuntime: FATAL EXCEPTION: main
+4096	strict256_0-indexed-136	4236	1798336734.172  4236  4236 E AndroidRuntime: java.lang.AssertionError: Non-increasing ART allocation counter
+4096	strict256_0-indexed-136	4236	"1798336734.172  4236  4236 E AndroidRuntime: 	at acceptance.FieldObserver.samples(Unknown Source:32)"
+4096	strict256_0-indexed-136	4236	1798336734.172  4236  4236 I Process : Sending signal. PID: 4236 SIG: 9
+4096	strict256_1-dispatch-136	4364	1798336736.930  4364  4364 D AndroidRuntime: Calling main entry acceptance.FieldObserver
+4096	strict256_1-dispatch-136	4364	1798336737.370  4364  4364 E AndroidRuntime: FATAL EXCEPTION: main
+4096	strict256_1-dispatch-136	4364	1798336737.370  4364  4364 E AndroidRuntime: java.lang.AssertionError: Non-increasing ART allocation counter
+4096	strict256_1-dispatch-136	4364	"1798336737.370  4364  4364 E AndroidRuntime: 	at acceptance.FieldObserver.samples(Unknown Source:32)"
+4096	strict256_1-dispatch-136	4364	1798336737.370  4364  4364 I Process : Sending signal. PID: 4364 SIG: 9
+4096	strict256_1-dispatch-0	4454	1798336738.859  4454  4454 D AndroidRuntime: Calling main entry acceptance.FieldObserver
+4096	strict256_1-dispatch-0	4454	1798336739.023  4454  4454 E AndroidRuntime: FATAL EXCEPTION: main
+4096	strict256_1-dispatch-0	4454	1798336739.023  4454  4454 E AndroidRuntime: java.lang.AssertionError: Non-increasing ART allocation counter
+4096	strict256_1-dispatch-0	4454	"1798336739.023  4454  4454 E AndroidRuntime: 	at acceptance.FieldObserver.samples(Unknown Source:32)"
+4096	strict256_1-dispatch-0	4454	1798336739.023  4454  4454 I Process : Sending signal. PID: 4454 SIG: 9

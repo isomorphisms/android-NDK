@@ -1,0 +1,16 @@
+lane	source	instructions	new_instance	array_lists	BigInteger.<init>	BigInteger.valueOf	BigInteger.longValue	BigInteger.shiftLeft	BigInteger.shiftRight	Integer.valueOf
+dispatch	known	38290	129	97	32	354	320	160	160	0
+dispatch	dynamic	40274	129	97	32	354	320	160	160	0
+dispatch	repeated	109906	321	225	96	866	832	416	416	0
+dispatch	specialized	9714	65	33	32	354	320	160	160	0
+dispatch	direct	11314	65	33	32	354	320	160	160	0
+indexed	known	11602	97	65	32	354	320	160	160	32
+indexed	dynamic	13202	97	65	32	354	320	160	160	32
+indexed	repeated	28690	225	129	96	866	832	416	416	96
+indexed	specialized	9714	65	33	32	354	320	160	160	0
+indexed	direct	11314	65	33	32	354	320	160	160	0
+specialized	known	9842	65	33	32	354	320	160	160	0
+specialized	dynamic	13202	97	65	32	354	320	160	160	32
+specialized	repeated	28690	225	129	96	866	832	416	416	96
+specialized	specialized	9714	65	33	32	354	320	160	160	0
+specialized	direct	11314	65	33	32	354	320	160	160	0

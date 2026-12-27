@@ -1,0 +1,14 @@
+ram_mib	nonpositive	gc_increased	freed_increased	next_snapshot	intervals
+2048	0	0	0	batch	2083
+2048	0	0	1	batch	7
+2048	0	1	0	batch	8
+2048	0	1	1	batch	888
+2048	0	1	1	requested	42
+2048	1	0	0	batch	1
+2048	1	1	1	batch	43
+4096	0	0	0	batch	2000
+4096	0	0	1	batch	5
+4096	0	1	0	batch	5
+4096	0	1	1	batch	978
+4096	0	1	1	requested	42
+4096	1	1	1	batch	42
