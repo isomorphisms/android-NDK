@@ -1,4 +1,5 @@
 #include "h264_playback.h"
+#include "results.h"
 #include <android/asset_manager.h>
 #include <android/log.h>
 #include <android/native_activity.h>
@@ -12,6 +13,7 @@
 
 enum { frames = 180 };
 struct player {
+    ANativeActivity *activity;
     AAssetManager *assets;
     ANativeWindow *window;
     bool resumed, started;
@@ -74,6 +76,8 @@ static void *run(void *opaque) {
         __android_log_print(ANDROID_LOG_ERROR, "AvcProbe", "invalid presentation clock");
         return NULL;
     }
+    ANativeActivity_setWindowFlags(player->activity, AWINDOW_FLAG_KEEP_SCREEN_ON, 0);
+    struct playback_report reports[2] = {0};
     for (unsigned i = 0; i < 2 && !atomic_load(&player->cancelled); i++) {
         struct video_clip clip = {
             .width = i == 0 ? 1280 : 1920, .height = i == 0 ? 720 : 1080,
@@ -83,6 +87,7 @@ static void *run(void *opaque) {
         struct playback_report report;
         bool ok = play_h264(&clip, player->window, &player->cancelled, &report);
         if (clip.fd >= 0) close(clip.fd);
+        reports[i] = report;
         __android_log_print(ok ? ANDROID_LOG_INFO : ANDROID_LOG_ERROR, "AvcProbe",
             "height=%d status=%s codec=%s queued=%u decoded=%u submitted=%u late_drops=%u "
             "callbacks=%u first_output_us=%" PRId64 " last_output_us=%" PRId64
@@ -91,6 +96,12 @@ static void *run(void *opaque) {
             report.submitted, report.late_drops, report.callback_count, report.first_output_us,
             report.last_output_us, report.maximum_late_us, report.callback_span_us);
     }
+    if (!atomic_load(&player->cancelled)) {
+        bool shown = show_results(player->window, reports);
+        __android_log_print(shown ? ANDROID_LOG_INFO : ANDROID_LOG_ERROR, "AvcProbe",
+                            "readout=%s", shown ? "posted" : "failed");
+    }
+    ANativeActivity_setWindowFlags(player->activity, 0, AWINDOW_FLAG_KEEP_SCREEN_ON);
     return NULL;
 }
 
@@ -150,6 +161,7 @@ void ANativeActivity_onCreate(ANativeActivity *activity, void *saved, size_t byt
         ANativeActivity_finish(activity);
         return;
     }
+    player->activity = activity;
     player->assets = activity->assetManager;
     atomic_init(&player->cancelled, false);
     activity->instance = player;
@@ -158,5 +170,4 @@ void ANativeActivity_onCreate(ANativeActivity *activity, void *saved, size_t byt
     activity->callbacks->onNativeWindowCreated = created;
     activity->callbacks->onNativeWindowDestroyed = removed;
     activity->callbacks->onDestroy = destroy;
-    ANativeActivity_setWindowFlags(activity, AWINDOW_FLAG_KEEP_SCREEN_ON, 0);
 }

@@ -1,7 +1,6 @@
 #include "h264_playback.h"
 #include <media/NdkMediaCodec.h>
 #include <media/NdkMediaExtractor.h>
-#include <stdio.h>
 #include <string.h>
 #include <time.h>
 #include <limits.h>
@@ -126,6 +125,7 @@ static const char *stream(const struct video_clip *clip, AMediaExtractor *reader
 
 bool play_h264(const struct video_clip *clip, ANativeWindow *window,
                const atomic_bool *cancelled, struct playback_report *report) {
+    if (!report) return false;
     *report = (struct playback_report){.status="invalid-input"};
     if (!clip || !window || !cancelled || !clip->frames || !clip->timeline_us ||
         clip->timeline_us[0] != 0 || clip->fd < 0 || clip->offset < 0 || clip->length <= 0)
@@ -155,7 +155,9 @@ bool play_h264(const struct video_clip *clip, ANativeWindow *window,
     report->status = "decoder";
     codec = AMediaCodec_createDecoderByType(mime);
     if (!codec || AMediaCodec_getName(codec, &name) != AMEDIA_OK || !name) goto done;
-    snprintf(report->codec, sizeof(report->codec), "%s", name);
+    size_t count = strlen(name);
+    if (count >= sizeof report->codec) count = sizeof report->codec - 1;
+    memcpy(report->codec, name, count); // report starts zero-filled
     AMediaCodec_releaseName(codec, name);
     report->status = "configure";
     if (AMediaCodec_configure(codec, format, window, NULL, 0) != AMEDIA_OK) goto done;

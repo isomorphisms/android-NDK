@@ -21,13 +21,20 @@ clock:
 # same screen fraction per second. Keep H.264 presentation order (no B frames).
 $(ASSETS)/720.mp4: dimensions = 1280x720
 $(ASSETS)/1080.mp4: dimensions = 1920x1080
-$(ASSETS)/%.mp4: $(VIDEO)/Makefile
+$(ASSETS)/%.mp4: $(VIDEO)/Makefile $(PROBE)/timeline.us
 	mkdir -p "$(ASSETS)"
 	$(FFMPEG) -nostdin -v error -xerror -y -f lavfi \
 	  -i "color=c=0x102a29:s=$(dimensions):r=30:d=6,drawgrid=w=64:h=64:t=2:c=0xc2ddd1@0.45[board];color=c=0xe0f75e:s=$(dimensions):r=30:d=6,scale=iw/8:ih/3[block];[board][block]overlay=x='(W-w)*(1-cos(t*PI/3))/2':y='(H-h)/2':shortest=1" \
 	  -an -frames:v 180 -c:v libx264 -threads 1 -profile:v baseline -pix_fmt yuv420p \
 	  -g 30 -bf 0 -refs 1 -crf 18 -movflags +faststart -f mp4 "$@.tmp"
-	$(FFMPEG) -nostdin -v error -xerror -i "$@.tmp" -f null -
+	$(FFMPEG) -nostdin -v error -xerror -y -i "$@.tmp" -vf 'crop=iw:2:0:ih/2,format=gray' -f rawvideo "$(OUTPUT)/$*.gray"
+	od -An -v -tu1 -w1 "$(OUTPUT)/$*.gray" | awk -v width=$(firstword $(subst x, ,$(dimensions))) '\
+	  $$1>170 { n++; x+=(NR-1)%width } \
+	  NR%(2*width)==0 { \
+	    expected=(width-width/8)*(1-cos(frame*atan2(0,-1)/90))/2 + width/16 - 0.5; \
+	    if (n != width/4 || (x/n-expected)^2 > 5) exit 1; n=x=0; frame++ \
+	  } END { if (frame != 180 || NR != 360*width) exit 1 }'
+	rm "$(OUTPUT)/$*.gray"
 	$(FFPROBE) -v error -select_streams v:0 -show_entries packet=pts_time -of csv=p=0 "$@.tmp" > "$(OUTPUT)/$*.pts"
 	awk 'NR==FNR { schedule[NR]=$$1; next } { diff=$$1*1000000-schedule[FNR]; if (diff < -0.1 || diff > 0.1) exit 1 } END { if (FNR != 180 || schedule[181] != 6000000) exit 1 }' "$(PROBE)/timeline.us" "$(OUTPUT)/$*.pts"
 	rm "$(OUTPUT)/$*.pts"
@@ -46,7 +53,7 @@ PLAYBACK_LIBRARY := $(PLAYBACK_BUILD)/libavcprobe.so
 PLAYBACK_APK := $(PLAYBACK_BUILD)/H264-$(ABI).apk
 vpath %.c $(VIDEO) $(PROBE)
 
-$(PLAYBACK_BUILD)/%.s: %.c $(VIDEO)/h264_playback.h
+$(PLAYBACK_BUILD)/%.s: %.c $(VIDEO)/h264_playback.h $(PROBE)/results.h
 	test "$$($(ICK_COMPILER) -dumpmachine)" = "$(GNU_TARGET)"
 	mkdir -p "$(@D)"
 	"$(ICK_COMPILER)" $(ICK_EXTRA_FLAGS) $(ICK_NDK_FLAGS) -D__ANDROID_API__=33 -D__ANDROID_MIN_SDK_VERSION__=33 \
@@ -55,8 +62,8 @@ $(PLAYBACK_BUILD)/%.s: %.c $(VIDEO)/h264_playback.h
 $(PLAYBACK_BUILD)/%.o: $(PLAYBACK_BUILD)/%.s
 	"$(PLAYBACK_CC)" $(TARGET_FLAGS) -fPIC -c "$<" -o "$@"
 
-$(PLAYBACK_LIBRARY): $(PLAYBACK_BUILD)/activity.o $(PLAYBACK_BUILD)/h264_playback.o
-	"$(PLAYBACK_CC)" -shared -Wl,--no-undefined,-z,max-page-size=16384,-soname,libavcprobe.so -s $^ -landroid -lmediandk -llog -o "$@"
+$(PLAYBACK_LIBRARY): $(PLAYBACK_BUILD)/activity.o $(PLAYBACK_BUILD)/h264_playback.o $(PLAYBACK_BUILD)/results.o
+	"$(PLAYBACK_CC)" -shared -Wl,--no-undefined,-z,max-page-size=16384,-soname,libavcprobe.so -s $^ -landroid -lmediandk -llog -lEGL -lGLESv1_CM -o "$@"
 	"$(NDK_READELF)" -h -d "$@"
 	"$(NDK_READELF)" -Ws "$@" | grep 'ANativeActivity_onCreate'
 
