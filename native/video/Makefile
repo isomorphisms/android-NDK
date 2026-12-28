@@ -36,3 +36,46 @@ $(ASSETS)/%.mp4: $(VIDEO)/Makefile
 clips: $(ASSETS)/720.mp4 $(ASSETS)/1080.mp4
 	cp "$(PROBE)/timeline.us" "$(ASSETS)/timeline.us"
 	cd "$(ASSETS)" && sha256sum 720.mp4 1080.mp4 timeline.us > "$(OUTPUT)/assets.sha256"
+
+ifneq ($(ABI),)
+AICI_ROOT ?= $(PROJECT)/.ai-ci-ick
+include $(AICI_ROOT)/ick-android/Makefile
+PLAYBACK_CC = $(NDK_BIN)/$(NDK_TARGET_$(ABI))33-clang
+PLAYBACK_BUILD := $(OUTPUT)/$(ABI)
+PLAYBACK_LIBRARY := $(PLAYBACK_BUILD)/libavcprobe.so
+PLAYBACK_APK := $(PLAYBACK_BUILD)/H264-$(ABI).apk
+vpath %.c $(VIDEO) $(PROBE)
+
+$(PLAYBACK_BUILD)/%.s: %.c $(VIDEO)/h264_playback.h
+	test "$$($(ICK_COMPILER) -dumpmachine)" = "$(GNU_TARGET)"
+	mkdir -p "$(@D)"
+	"$(ICK_COMPILER)" $(ICK_EXTRA_FLAGS) $(ICK_NDK_FLAGS) -D__ANDROID_API__=33 -D__ANDROID_MIN_SDK_VERSION__=33 \
+	  -std=c11 -D_GNU_SOURCE -O2 -Wall -Wextra -Werror -fPIC -I"$(VIDEO)" -S "$<" -o "$@"
+
+$(PLAYBACK_BUILD)/%.o: $(PLAYBACK_BUILD)/%.s
+	"$(PLAYBACK_CC)" $(TARGET_FLAGS) -fPIC -c "$<" -o "$@"
+
+$(PLAYBACK_LIBRARY): $(PLAYBACK_BUILD)/activity.o $(PLAYBACK_BUILD)/h264_playback.o
+	"$(PLAYBACK_CC)" -shared -Wl,--no-undefined,-z,max-page-size=16384,-soname,libavcprobe.so -s $^ -landroid -lmediandk -llog -o "$@"
+	"$(NDK_READELF)" -h -d "$@"
+	"$(NDK_READELF)" -Ws "$@" | grep 'ANativeActivity_onCreate'
+
+.PHONY: playback-apk
+playback-apk: $(PLAYBACK_LIBRARY)
+	cd "$(ASSETS)" && sha256sum -c "$(OUTPUT)/assets.sha256"
+	ANDROID_PACKAGE_ID=org.isomorphisms.androidndk.avcprobe ANDROID_VERSION_CODE=1 ANDROID_VERSION_NAME=1-test \
+	  ANDROID_MIN_SDK=33 ANDROID_TARGET_SDK=34 ANDROID_EXPECTED_LABEL="H.264 playback" \
+	  ANDROID_KEYSTORE="$(ANDROID_TEST_KEYSTORE)" ANDROID_KEYSTORE_TYPE=PKCS12 ANDROID_KEY_ALIAS=wegert-debug \
+	  ANDROID_STORE_PASSWORD=wegert-debug ANDROID_KEY_PASSWORD=wegert-debug \
+	  ANDROID_EXPECTED_CERT_SHA256=de9b1d47c5a65e6d46a204b79dd9ee566b9d3c9832ba81ebc4213d3392e92ff9 \
+	  ANDROID_SOURCE_COMMIT="$$(git -C "$(PROJECT)" rev-parse HEAD)" ANDROID_ASSET_DIR="$(ASSETS)" \
+	  bash "$(PROJECT)/apk/build-nativeactivity-apk.sh" "$(PROBE)/AndroidManifest.xml" "$<" "$(ABI)" "$(PLAYBACK_APK)"
+	unzip -p "$(PLAYBACK_APK)" assets/720.mp4 | cmp - "$(ASSETS)/720.mp4"
+	unzip -p "$(PLAYBACK_APK)" assets/1080.mp4 | cmp - "$(ASSETS)/1080.mp4"
+	unzip -p "$(PLAYBACK_APK)" assets/timeline.us | cmp - "$(ASSETS)/timeline.us"
+else
+playback-apk:
+	$(error provide ABI, NDK and ICK_STAGE for the Android package)
+endif
+
+.DEFAULT_GOAL := clips
