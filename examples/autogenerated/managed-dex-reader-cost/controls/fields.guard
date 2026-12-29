@@ -1,0 +1,3 @@
+Music.normalise_groups tail loop: 388 plan lines
+Reader.split_field_chars uses a tail loop: __idricTailGroup___idricManaged378
+Key.degree_semitones __idricManaged496: 14 branches, 49 registers

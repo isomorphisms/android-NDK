@@ -1,0 +1,4 @@
+Android/sdk_phone_x86_64/generic_x86_64:10/QSR1.210820.001/7663313:userdebug/test-keys
+29
+x86_64
+b6cd0d4e-457e-4509-af15-6063e9dd28b0

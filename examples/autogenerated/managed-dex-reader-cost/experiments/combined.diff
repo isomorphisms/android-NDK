@@ -1,0 +1,149 @@
+--- a/dex/idric/src/Backend/DEX/Heap.idr
++++ b/dex/idric/src/Backend/DEX/Heap.idr
+@@ -90,6 +90,7 @@
+   code : List Instruction
+   tail_context : Maybe TailContext
+   return_sites : List ReturnSite
++  wanted_after : List Int
+ 
+ private
+ emit : List Instruction -> HeapState -> HeapState
+@@ -113,6 +114,9 @@
+ number_field : Register -> String -> List Instruction
+ number_field destination field =
+   [StaticGetObject destination (MkFieldReference number_type field (ReferenceValue number_type))]
++
++private
++box_int : Register -> Register -> List Instruction
+ 
+ private
+ number_literal : Register -> String -> List Instruction
+@@ -120,11 +124,14 @@
+ number_literal destination "1" = number_field destination "ONE"
+ number_literal destination "10" = number_field destination "TEN"
+ number_literal destination digits =
+-  [ NewObject destination number_type
+-  , TextConstant (register 0) digits
+-  , call InvokeDirect number_type "<init>" [text_value] VoidValue
+-      [destination, register 0] Nothing
+-  ]
++  let value : Integer = cast digits
++  in if value >= -2147483648 && value <= 2147483647 && show value == digits
++       then IntegerConstant (register 0) (cast value) :: box_int destination (register 0)
++       else [ NewObject destination number_type
++            , TextConstant (register 0) digits
++            , call InvokeDirect number_type "<init>" [text_value] VoidValue
++                [destination, register 0] Nothing
++            ]
+ 
+ private
+ box_binary64 : Register -> Register -> List Instruction
+@@ -141,8 +148,6 @@
+       [register 8] (Just destination)
+   ]
+ 
+-private
+-box_int : Register -> Register -> List Instruction
+ box_int destination source =
+   [ IntToLong (register 2) source
+   , call InvokeStatic number_type "valueOf" [LongValue]
+@@ -467,6 +472,42 @@
+   constant_variables : Administrative_Normal_Form_Constant_Alternative -> List Int
+   constant_variables (Make_Administrative_Normal_Form_Constant_Alternative _ body) = variables body
+ 
++-- Experimental, lexical local use in checked ANF. Retain both sides
++-- of all conditional paths and all operands of closure and foreign calls.
++private
++used_local : Administrative_Normal_Form_Variable -> List Int
++used_local (Administrative_Normal_Form_Local_Variable v) = [v]
++used_local Administrative_Normal_Form_Erased_Variable = []
++
++mutual
++  private
++  used_by : Administrative_Normal_Form -> List Int
++  used_by (Administrative_Normal_Form_Variable_Expression _ v) = used_local v
++  used_by (Administrative_Normal_Form_Named_Function_Application _ _ _ args) = concatMap used_local args
++  used_by (Administrative_Normal_Form_Partial_Application _ _ _ args) = concatMap used_local args
++  used_by (Administrative_Normal_Form_Closure_Application _ _ f x) = used_local f ++ used_local x
++  used_by (Administrative_Normal_Form_Binding _ v rhs body) =
++    used_by rhs ++ filter (/= v) (used_by body)
++  used_by (Administrative_Normal_Form_Constructor_Value _ _ _ _ args) = concatMap used_local args
++  used_by (Administrative_Normal_Form_Primitive_Operation _ _ _ args) = concatMap used_local (toList args)
++  used_by (Administrative_Normal_Form_External_Primitive _ _ _ args) = concatMap used_local args
++  used_by (Administrative_Normal_Form_Constructor_Case _ v alts fallback) =
++    used_local v ++ concatMap alt_uses alts ++ maybe [] used_by fallback
++  used_by (Administrative_Normal_Form_Constant_Case _ v alts fallback) =
++    used_local v ++ concatMap const_uses alts ++ maybe [] used_by fallback
++  used_by (Administrative_Normal_Form_Primitive_Value _ _) = []
++  used_by (Administrative_Normal_Form_Erased_Value _) = []
++  used_by (Administrative_Normal_Form_Crash _ _) = []
++
++  private
++  alt_uses : Administrative_Normal_Form_Constructor_Alternative -> List Int
++  alt_uses (Make_Administrative_Normal_Form_Constructor_Alternative _ _ _ fields body) =
++    filter (\v => not (elem v fields)) (used_by body)
++
++  private
++  const_uses : Administrative_Normal_Form_Constant_Alternative -> List Int
++  const_uses (Make_Administrative_Normal_Form_Constant_Alternative _ body) = used_by body
++
+ private
+ number_locals : Int -> List Int -> List (Int, Register)
+ number_locals next [] = []
+@@ -508,7 +549,9 @@
+ recursive_transfer context name inputs destination state = do
+   let (resume, after_resume) = fresh_label state
+   let (skip_restore, labelled) = fresh_label after_resume
+-  let references = nub (map snd state.locals)
++  let required : List (Int, Register) =
++        filter (\pair => snd pair /= destination && elem (fst pair) state.wanted_after) state.locals
++  let references : List Register = nub (map snd required)
+   let site = MkReturnSite resume skip_restore destination references
+   let integer_box = MkTypeReference "Ljava/lang/Integer;"
+   let save =
+@@ -565,8 +608,11 @@
+         then lower True destination value state
+         else do
+           target <- local variable state
+-          after_value <- lower False target value state
+-          lower in_tail destination body after_value
++          let wanted = case state.tail_context of
++                Nothing => []
++                Just _ => filter (/= variable) (used_by body ++ state.wanted_after)
++          after_value <- lower False target value ({ wanted_after := wanted } state)
++          lower in_tail destination body ({ wanted_after := state.wanted_after } after_value)
+     Administrative_Normal_Form_Constructor_Value _ name _ _ fields => do
+       inputs <- traverse (\value => argument value state) fields
+       layout <- checked_constructor_layout (show name) (length fields)
+@@ -641,7 +687,12 @@
+             , IntegerBranch EqualInteger (register 0) (register 1) shape_matches
+             , call InvokeStatic generated_type "__idricMatchFailure" [] object_value [] (Just destination)
+             , Mark shape_matches]) after_shape_label
+-      projected <- lower_fields source (managed_field_slots layout) fields tested
++      let required = used_by body
++      let selected_slots = filter (\pair => elem (snd pair) required)
++                            (zip (managed_field_slots layout) fields)
++      if length (managed_field_slots layout) /= length fields
++        then Left "Managed DEX constructor projection disagrees with its layout" else Right ()
++      projected <- lower_fields source (map fst selected_slots) (map snd selected_slots) tested
+       selected <- lower in_tail destination body projected
+       lower_branches in_tail destination source done rest fallback (emit [Goto done, Mark next] selected)
+ 
+@@ -670,7 +721,7 @@
+   let locals = filter (\variable => not (elem variable arguments)) (nub (variables body))
+   let parameter_start = 17 + cast (length locals)
+   let mapping = number_locals 17 locals ++ number_locals parameter_start arguments
+-  result <- lower True (register 16) body (MkHeapState methods mapping 0 [NullReference (register 15)] Nothing [])
++  result <- lower True (register 16) body (MkHeapState methods mapping 0 [NullReference (register 15)] Nothing [] [])
+   Right (MkMethodPlan (show name) method (cast (length arguments))
+     (replicate (length arguments) object_value) object_value
+     (parameter_start + cast (length arguments)) (result.code ++ [ReturnObject (register 16)]))
+@@ -870,7 +921,7 @@
+   let initial = MkHeapState methods [] first_fresh_label
+         ([NullReference (register 15), Move (register 14) (register parameter_start)] ++ initialise_stack ++
+          [Mark (MkLabel 0)] ++ dispatch ++
+-         [call InvokeStatic generated_type "__idricMatchFailure" [] object_value [] (Just (register 16)), ReturnObject (register 16)]) (Just context) []
++         [call InvokeStatic generated_type "__idricMatchFailure" [] object_value [] (Just (register 16)), ReturnObject (register 16)]) (Just context) [] []
+   lowered <- lower_members 0 initial (zip bodies local_lists)
+   wrappers <- traverse (\(name, (selected, _)) => group_wrapper group_name selected maximum_arity methods name) targets
+   let returns = case return_label of

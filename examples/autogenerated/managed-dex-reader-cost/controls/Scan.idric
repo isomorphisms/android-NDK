@@ -1,0 +1,39 @@
+module Scan
+
+import Data.Text
+import Chart
+
+first_text : List Char → Text
+first_text [] = "empty"
+first_text (c :: _) = singleton c
+
+%noinline
+count_loop : Number → List Char → Number
+count_loop count [] = count
+count_loop count (_ :: rest) = count_loop (S count) rest
+
+%noinline
+position_loop : SourcePosition → List Char → Text
+position_loop (Source_position chars bytes units) [] =
+  show chars ++ "," ++ show bytes ++ "," ++ show units
+position_loop position (c :: rest) =
+  position_loop (advance_position position c) rest
+
+inspect : List Char → Text
+inspect ('u' :: rest) = first_text rest
+inspect ('r' :: rest) = first_text (reverse rest)
+inspect ('d' :: rest) = first_text (reverse (reverse rest))
+inspect ('n' :: rest) = show (count_loop 0 rest)
+inspect ('p' :: rest) = position_loop (Source_position 0 0 0) rest
+inspect ('c' :: rest) = case recognise_characters rest of
+  [] ⇒ "1"
+  _ ⇒ "0"
+inspect _ = "invalid"
+
+export
+%export "dex:application_request"
+application_request : Text → Text
+application_request source = inspect (unpack source)
+
+main : IO ()
+main = pure ()

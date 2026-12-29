@@ -1,0 +1,1016 @@
+variant	method	source	positive_slot_gets	unread
+pin	__idricApply	checked managed closure application	384	0
+pin	__idricManaged100	Dictionary.{custom_diagram:2}	4	0
+pin	__idricManaged102	Dictionary.{custom_diagram:0}	2	0
+pin	__idricManaged103	Music.case block in case block in case block in parse_characters	4	0
+pin	__idricManaged104	Music.case block in case block in parse_characters	7	0
+pin	__idricManaged105	Music.case block in parse_characters	3	0
+pin	__idricManaged106	Music.case block in canonical_structure	17	2
+pin	__idricManaged113	Music.case block in read_changed_degree	2	0
+pin	__idricManaged114	Music.{case block in read_changed_degree (12121):0}	2	0
+pin	__idricManaged115	Music.case block in case block in case block in case block in replace_root_spelling	4	1
+pin	__idricManaged116	Music.case block in print_chord	3	0
+pin	__idricManaged117	Music.case block in case block in case block in chromatic_prefer_flats	5	2
+pin	__idricManaged122	Music.transpose_note	10	5
+pin	__idricManaged123	Music.transpose_chromatic_chord	2	0
+pin	__idricManaged125	Music.transpose_chord	24	16
+pin	__idricManaged127	Music.sounding_pitch	4	2
+pin	__idricManaged129	Music.replace_root_spelling	7	1
+pin	__idricManaged131	Music.read_quality	42	0
+pin	__idricManaged132	Music.read_note	2	0
+pin	__idricManaged133	Music.{read_note:0}	2	0
+pin	__idricManaged136	Music.read_degree	4	0
+pin	__idricManaged140	Music.print_note	4	2
+pin	__idricManaged141	Music.print_chord	72	63
+pin	__idricManaged152	Music.possible_chord_start	1	1
+pin	__idricManaged153	Music.parse_note	3	0
+pin	__idricManaged162	Music.interval_between_notes	16	8
+pin	__idricManaged164	Music.fingering_lookup_key	24	16
+pin	__idricManaged167	Music.degree_text	4	2
+pin	__idricManaged168	Music.chromatic_prefer_flats	28	23
+pin	__idricManaged169	Music.chromatic_note_cost	6	3
+pin	__idricManaged171	Music.chromatic_chord_cost	16	14
+pin	__idricManaged175	Music.chromatic_accidental_bound	18	15
+pin	__idricManaged176	Music.{chromatic_accidental_bound:1}	2	1
+pin	__idricManaged178	Music.canonical_structure	24	21
+pin	__idricManaged180	Data.String.with block in parseInteger,parseIntTrimmed	16	8
+pin	__idricManaged181	Data.String.{with block in parseInteger,parseIntTrimmed (10343):1}	6	4
+pin	__idricManaged182	Data.String.{with block in parseInteger,parseIntTrimmed (10343):0}	6	4
+pin	__idricManaged183	Data.String.with block in parsePositive,parsePosTrimmed	16	8
+pin	__idricManaged185	Data.String.with block in asList	4	0
+pin	__idricManaged211	Data.Maybe.isJust	1	1
+pin	__idricManaged212	Data.Maybe.fromMaybe	1	0
+pin	__idricManaged214	Prelude.Basics.uncurry	2	0
+pin	__idricManaged216	Builtin.snd	2	1
+pin	__idricManaged217	Builtin.fst	2	1
+pin	__idricManaged225	Prelude.Types.rangeFromTo	8	7
+pin	__idricManaged226	Prelude.Types.{rangeFromTo_Range_$a:3}	9	6
+pin	__idricManaged227	Prelude.Types.{rangeFromTo_Range_$a:2}	8	7
+pin	__idricManaged228	Prelude.Types.{rangeFromTo_Range_$a:1}	12	8
+pin	__idricManaged229	Prelude.Types.{rangeFromTo_Range_$a:0}	8	7
+pin	__idricManaged231	Prelude.Types.null	2	2
+pin	__idricManaged234	Prelude.Types.map	1	0
+pin	__idricManaged237	Prelude.Types.foldlM	6	4
+pin	__idricManaged238	Prelude.Types.{foldlM_Foldable_List:1}	3	2
+pin	__idricManaged240	Prelude.Types.foldMap	2	1
+pin	__idricManaged241	Prelude.Types.{foldMap_Foldable_List:0}	2	1
+pin	__idricManaged243	Prelude.Types.>>=	1	0
+pin	__idricManaged244	Prelude.Types.>>=	2	0
+pin	__idricManaged246	Prelude.Types.==	5	2
+pin	__idricManaged255	Prelude.Types.maybe	1	0
+pin	__idricManaged264	checked managed foreign service	2	0
+pin	__idricManaged265	Prelude.Types.elemBy	6	5
+pin	__idricManaged266	Prelude.Types.elem	2	1
+pin	__idricManaged305	Prelude.Show.compare	2	0
+pin	__idricManaged310	Prelude.Show.precCon	1	1
+pin	__idricManaged326	Data.List.lookup	2	1
+pin	__idricManaged328	Data.List.isSuffixOf	2	1
+pin	__idricManaged330	Data.List.isPrefixOf	2	1
+pin	__idricManaged333	Data.List.isInfixOf	2	1
+pin	__idricManaged334	Data.List.intersperse	2	0
+pin	__idricManaged338	Decidable.Equality.decEq	2	1
+pin	__idricManaged344	Reader.case block in read_library_records	5	0
+pin	__idricManaged345	Reader.{case block in read_library_records (12705):0}	17	1
+pin	__idricManaged346	Reader.case block in case block in read_library_records	26	5
+pin	__idricManaged347	Reader.case block in read_library_records	7	0
+pin	__idricManaged350	Reader.{case block in read_library_records (12463):0}	17	16
+pin	__idricManaged359	Reader.case block in encode_library	5	2
+pin	__idricManaged360	Reader.case block in encode_library	5	2
+pin	__idricManaged361	Reader.case block in case block in reader_text	73	66
+pin	__idricManaged362	Reader.case block in reader_text	89	81
+pin	__idricManaged363	Reader.case block in case block in restore_selected	35	4
+pin	__idricManaged364	Reader.{case block in case block in restore_selected (8573):0}	2	1
+pin	__idricManaged365	Reader.case block in restore_selected	18	1
+pin	__idricManaged366	Reader.case block in case block in clean_selected	89	40
+pin	__idricManaged367	Reader.{case block in case block in clean_selected (8194):0}	2	1
+pin	__idricManaged368	Reader.case block in clean_selected	57	4
+pin	__idricManaged369	Reader.update_reader	739	106
+pin	__idricManaged370	Reader.{update_reader:7}	2	0
+pin	__idricManaged372	Reader.{update_reader:5}	2	1
+pin	__idricManaged373	Reader.{update_reader:4}	2	1
+pin	__idricManaged374	Reader.{update_reader:3}	2	1
+pin	__idricManaged375	Reader.{update_reader:2}	2	1
+pin	__idricManaged376	Reader.{update_reader:1}	2	1
+pin	__idricManaged377	Reader.{update_reader:0}	2	1
+pin	__idricManaged379	Reader.selected_document	17	16
+pin	__idricManaged380	Reader.{selected_document:2}	17	16
+pin	__idricManaged381	Reader.{selected_document:1}	2	1
+pin	__idricManaged382	Reader.{selected_document:0}	2	1
+pin	__idricManaged384	Reader.restore_selected	17	16
+pin	__idricManaged387	Reader.remove_setlist_at	85	52
+pin	__idricManaged388	Reader.reader_view	164	148
+pin	__idricManaged394	Reader.{read_fields:1}	2	0
+pin	__idricManaged395	Reader.{read_fields:0}	2	0
+pin	__idricManaged397	Reader.{read_field:0}	2	0
+pin	__idricManaged398	Reader.original_chart	17	16
+pin	__idricManaged399	Reader.{original_chart:1}	2	1
+pin	__idricManaged400	Reader.{original_chart:0}	2	1
+pin	__idricManaged401	Reader.modify_selected	52	19
+pin	__idricManaged402	Reader.{modify_selected:0}	4	1
+pin	__idricManaged405	Reader.{known_setlist_songs:1}	2	1
+pin	__idricManaged410	Reader.encode_song	10	5
+pin	__idricManaged411	Reader.encode_setlist	6	3
+pin	__idricManaged417	Reader.{encode_originals:0}	4	2
+pin	__idricManaged418	Reader.encode_original	5	2
+pin	__idricManaged419	Reader.encode_library	282	169
+pin	__idricManaged425	Reader.edit_setlist_at	191	90
+pin	__idricManaged426	Reader.{edit_setlist_at:0}	2	1
+pin	__idricManaged429	Reader.create_setlist	34	17
+pin	__idricManaged430	Reader.clean_selected	17	16
+pin	__idricManaged432	Reader.{available_setlist_suffix:0}	2	1
+pin	__idricManaged434	Reader.{available_setlist_name:0}	2	1
+pin	__idricManaged443	Cleanup.plan_cleanup	2	2
+pin	__idricManaged444	Cleanup.part_source	2	0
+pin	__idricManaged445	Cleanup.kept_source	2	1
+pin	__idricManaged453	Chart.case block in case block in cached_token	6	3
+pin	__idricManaged454	Chart.case block in replacement_text	25	19
+pin	__idricManaged455	Chart.case block in replace_key_spans	25	19
+pin	__idricManaged460	Chart.replacement_text	24	16
+pin	__idricManaged473	Chart.recognise_line	1	0
+pin	__idricManaged479	Chart.collect_token	2	1
+pin	__idricManaged481	Chart.cached_token	5	3
+pin	__idricManaged485	Chart.advance_position	3	0
+pin	__idricManaged487	Key.print_key	4	2
+pin	__idricManaged49	ManagedCore.{unused_identifier:0}	2	1
+pin	__idricManaged490	Key.parse_key	10	0
+pin	__idricManaged493	Key.interval_between_keys	8	4
+pin	__idricManaged494	Key.diatonic_note	2	1
+pin	__idricManaged495	Key.{diatonic_note:0}	2	1
+pin	__idricManaged498	Data.SortedMap.{lookup:0}	2	1
+pin	__idricManaged499	Data.SortedMap.insertFrom	6	5
+pin	__idricManaged50	ManagedCore.transition	102	96
+pin	__idricManaged509	Data.SortedMap.Dependent.treeInsert	6	0
+pin	__idricManaged510	Data.SortedMap.Dependent.lookup	4	2
+pin	__idricManaged511	Data.SortedMap.Dependent.insert	6	0
+pin	__idricManaged59	ManagedCore.request	12	0
+pin	__idricManaged60	ManagedCore.{request:25}	10	0
+pin	__idricManaged62	ManagedCore.{request:23}	18	16
+pin	__idricManaged63	ManagedCore.{request:22}	6	0
+pin	__idricManaged66	ManagedCore.{request:19}	51	35
+pin	__idricManaged68	ManagedCore.{request:17}	4	2
+pin	__idricManaged71	ManagedCore.{request:14}	6	0
+pin	__idricManaged74	ManagedCore.{request:11}	2	1
+pin	__idricManaged76	ManagedCore.{request:9}	4	0
+pin	__idricManaged79	ManagedCore.{request:6}	4	2
+pin	__idricManaged80	ManagedCore.{request:5}	6	0
+pin	__idricManaged83	ManagedCore.{request:2}	2	1
+pin	__idricManaged86	ManagedCore.position_row	10	1
+pin	__idricManaged93	ManagedCore.fields	3	0
+pin	__idricManaged94	ManagedCore.application_request	2	0
+pin	__idricManaged95	Dictionary.read_custom_position	1	0
+pin	__idricManaged96	Dictionary.position_text	1	0
+pin	__idricRecursiveGroup___idricManaged128	checked managed recursive group Music.respell_accidentals	8	1
+pin	__idricRecursiveGroup___idricManaged192	checked managed recursive group Data.String.3990:9735:linesHelp	8	0
+pin	__idricRecursiveGroup___idricManaged218	checked managed recursive group Prelude.Types.traverse	14	2
+pin	__idricRecursiveGroup___idricManaged235	checked managed recursive group Prelude.Types.foldr	2	0
+pin	__idricRecursiveGroup___idricManaged250	checked managed recursive group Prelude.Types.takeUntil	2	0
+pin	__idricRecursiveGroup___idricManaged319	checked managed recursive group Data.List.take	2	0
+pin	__idricRecursiveGroup___idricManaged320	checked managed recursive group Data.List.tails	2	0
+pin	__idricRecursiveGroup___idricManaged321	checked managed recursive group Data.List.splitAt	4	0
+pin	__idricRecursiveGroup___idricManaged322	checked managed recursive group Data.List.span	4	0
+pin	__idricRecursiveGroup___idricManaged324	checked managed recursive group Data.List.mergeReplicate	2	0
+pin	__idricRecursiveGroup___idricManaged385	checked managed recursive group Reader.replace_song	6	0
+pin	__idricRecursiveGroup___idricManaged386	checked managed recursive group Reader.replace_setlist	6	0
+pin	__idricRecursiveGroup___idricManaged439	checked managed recursive group Cleanup.source_lines	2	0
+pin	__idricRecursiveGroup___idricManaged446	checked managed recursive group Cleanup.cleanup_parts	5	0
+pin	__idricRecursiveGroup___idricManaged463	checked managed recursive group Chart.replace_spans	34	0
+pin	__idricRecursiveGroup___idricManaged464	checked managed recursive group Chart.replace_key_spans	42	0
+pin	__idricRecursiveGroup___idricManaged465	checked managed recursive group Chart.replace_chromatic_spans	41	0
+pin	__idricRecursiveGroup___idricManaged476	checked managed recursive group Chart.line_chords	4	0
+pin	__idricRecursiveGroup___idricManaged508	checked managed recursive group Data.SortedMap.Dependent.treeInsert'	72	7
+pin	__idricTailGroup___idricManaged107	checked managed recursive group Music.case block in case block in case block in read_modifiers	177	29
+pin	__idricTailGroup___idricManaged138	checked managed recursive group Music.read_accidentals	2	0
+pin	__idricTailGroup___idricManaged158	checked managed recursive group Music.normalise_groups	2	0
+pin	__idricTailGroup___idricManaged184	checked managed recursive group Data.String.with block in ltrim	6	0
+pin	__idricTailGroup___idricManaged189	checked managed recursive group Data.String.3885:9635:words'	2	0
+pin	__idricTailGroup___idricManaged199	checked managed recursive group Data.String.parseNumWithoutSign	2	0
+pin	__idricTailGroup___idricManaged236	checked managed recursive group Prelude.Types.foldl	2	0
+pin	__idricTailGroup___idricManaged247	checked managed recursive group Prelude.Types.==	6	1
+pin	__idricTailGroup___idricManaged252	checked managed recursive group Prelude.Types.List.reverseOnto	2	0
+pin	__idricTailGroup___idricManaged256	checked managed recursive group Prelude.Types.List.mapMaybeAppend	3	0
+pin	__idricTailGroup___idricManaged257	checked managed recursive group Prelude.Types.List.mapAppend	2	0
+pin	__idricTailGroup___idricManaged259	checked managed recursive group Prelude.Types.List.lengthPlus	2	1
+pin	__idricTailGroup___idricManaged262	checked managed recursive group Prelude.Types.List.filterAppend	2	0
+pin	__idricTailGroup___idricManaged269	checked managed recursive group Prelude.Types.SnocList.(<>>)	2	0
+pin	__idricTailGroup___idricManaged325	checked managed recursive group Data.List.lookupBy	4	0
+pin	__idricTailGroup___idricManaged329	checked managed recursive group Data.List.isPrefixOfBy	4	0
+pin	__idricTailGroup___idricManaged335	checked managed recursive group Data.List.find	2	0
+pin	__idricTailGroup___idricManaged336	checked managed recursive group Data.List.drop	2	1
+pin	__idricTailGroup___idricManaged351	checked managed recursive group Reader.case block in read_library_records	225	10
+pin	__idricTailGroup___idricManaged378	checked managed recursive group Reader.split_field_chars	2	0
+pin	__idricTailGroup___idricManaged391	checked managed recursive group Reader.read_number	2	0
+pin	__idricTailGroup___idricManaged437	checked managed recursive group Cleanup.widget_body	2	0
+pin	__idricTailGroup___idricManaged451	checked managed recursive group Chart.case block in case block in replace_view	77	51
+pin	__idricTailGroup___idricManaged480	checked managed recursive group Chart.chord_only_line	4	0
+pin	__idricTailGroup___idricManaged482	checked managed recursive group Chart.bracketed	10	1
+pin	__idricTailGroup___idricManaged507	checked managed recursive group Data.SortedMap.Dependent.treeLookup	44	29
+literal	__idricApply	checked managed closure application	384	0
+literal	__idricManaged100	Dictionary.{custom_diagram:2}	4	0
+literal	__idricManaged102	Dictionary.{custom_diagram:0}	2	0
+literal	__idricManaged103	Music.case block in case block in case block in parse_characters	4	0
+literal	__idricManaged104	Music.case block in case block in parse_characters	7	0
+literal	__idricManaged105	Music.case block in parse_characters	3	0
+literal	__idricManaged106	Music.case block in canonical_structure	17	2
+literal	__idricManaged113	Music.case block in read_changed_degree	2	0
+literal	__idricManaged114	Music.{case block in read_changed_degree (12121):0}	2	0
+literal	__idricManaged115	Music.case block in case block in case block in case block in replace_root_spelling	4	1
+literal	__idricManaged116	Music.case block in print_chord	3	0
+literal	__idricManaged117	Music.case block in case block in case block in chromatic_prefer_flats	5	2
+literal	__idricManaged122	Music.transpose_note	10	5
+literal	__idricManaged123	Music.transpose_chromatic_chord	2	0
+literal	__idricManaged125	Music.transpose_chord	24	16
+literal	__idricManaged127	Music.sounding_pitch	4	2
+literal	__idricManaged129	Music.replace_root_spelling	7	1
+literal	__idricManaged131	Music.read_quality	42	0
+literal	__idricManaged132	Music.read_note	2	0
+literal	__idricManaged133	Music.{read_note:0}	2	0
+literal	__idricManaged136	Music.read_degree	4	0
+literal	__idricManaged140	Music.print_note	4	2
+literal	__idricManaged141	Music.print_chord	72	63
+literal	__idricManaged152	Music.possible_chord_start	1	1
+literal	__idricManaged153	Music.parse_note	3	0
+literal	__idricManaged162	Music.interval_between_notes	16	8
+literal	__idricManaged164	Music.fingering_lookup_key	24	16
+literal	__idricManaged167	Music.degree_text	4	2
+literal	__idricManaged168	Music.chromatic_prefer_flats	28	23
+literal	__idricManaged169	Music.chromatic_note_cost	6	3
+literal	__idricManaged171	Music.chromatic_chord_cost	16	14
+literal	__idricManaged175	Music.chromatic_accidental_bound	18	15
+literal	__idricManaged176	Music.{chromatic_accidental_bound:1}	2	1
+literal	__idricManaged178	Music.canonical_structure	24	21
+literal	__idricManaged180	Data.String.with block in parseInteger,parseIntTrimmed	16	8
+literal	__idricManaged181	Data.String.{with block in parseInteger,parseIntTrimmed (10343):1}	6	4
+literal	__idricManaged182	Data.String.{with block in parseInteger,parseIntTrimmed (10343):0}	6	4
+literal	__idricManaged183	Data.String.with block in parsePositive,parsePosTrimmed	16	8
+literal	__idricManaged185	Data.String.with block in asList	4	0
+literal	__idricManaged211	Data.Maybe.isJust	1	1
+literal	__idricManaged212	Data.Maybe.fromMaybe	1	0
+literal	__idricManaged214	Prelude.Basics.uncurry	2	0
+literal	__idricManaged216	Builtin.snd	2	1
+literal	__idricManaged217	Builtin.fst	2	1
+literal	__idricManaged225	Prelude.Types.rangeFromTo	8	7
+literal	__idricManaged226	Prelude.Types.{rangeFromTo_Range_$a:3}	9	6
+literal	__idricManaged227	Prelude.Types.{rangeFromTo_Range_$a:2}	8	7
+literal	__idricManaged228	Prelude.Types.{rangeFromTo_Range_$a:1}	12	8
+literal	__idricManaged229	Prelude.Types.{rangeFromTo_Range_$a:0}	8	7
+literal	__idricManaged231	Prelude.Types.null	2	2
+literal	__idricManaged234	Prelude.Types.map	1	0
+literal	__idricManaged237	Prelude.Types.foldlM	6	4
+literal	__idricManaged238	Prelude.Types.{foldlM_Foldable_List:1}	3	2
+literal	__idricManaged240	Prelude.Types.foldMap	2	1
+literal	__idricManaged241	Prelude.Types.{foldMap_Foldable_List:0}	2	1
+literal	__idricManaged243	Prelude.Types.>>=	1	0
+literal	__idricManaged244	Prelude.Types.>>=	2	0
+literal	__idricManaged246	Prelude.Types.==	5	2
+literal	__idricManaged255	Prelude.Types.maybe	1	0
+literal	__idricManaged264	checked managed foreign service	2	0
+literal	__idricManaged265	Prelude.Types.elemBy	6	5
+literal	__idricManaged266	Prelude.Types.elem	2	1
+literal	__idricManaged305	Prelude.Show.compare	2	0
+literal	__idricManaged310	Prelude.Show.precCon	1	1
+literal	__idricManaged326	Data.List.lookup	2	1
+literal	__idricManaged328	Data.List.isSuffixOf	2	1
+literal	__idricManaged330	Data.List.isPrefixOf	2	1
+literal	__idricManaged333	Data.List.isInfixOf	2	1
+literal	__idricManaged334	Data.List.intersperse	2	0
+literal	__idricManaged338	Decidable.Equality.decEq	2	1
+literal	__idricManaged344	Reader.case block in read_library_records	5	0
+literal	__idricManaged345	Reader.{case block in read_library_records (12705):0}	17	1
+literal	__idricManaged346	Reader.case block in case block in read_library_records	26	5
+literal	__idricManaged347	Reader.case block in read_library_records	7	0
+literal	__idricManaged350	Reader.{case block in read_library_records (12463):0}	17	16
+literal	__idricManaged359	Reader.case block in encode_library	5	2
+literal	__idricManaged360	Reader.case block in encode_library	5	2
+literal	__idricManaged361	Reader.case block in case block in reader_text	73	66
+literal	__idricManaged362	Reader.case block in reader_text	89	81
+literal	__idricManaged363	Reader.case block in case block in restore_selected	35	4
+literal	__idricManaged364	Reader.{case block in case block in restore_selected (8573):0}	2	1
+literal	__idricManaged365	Reader.case block in restore_selected	18	1
+literal	__idricManaged366	Reader.case block in case block in clean_selected	89	40
+literal	__idricManaged367	Reader.{case block in case block in clean_selected (8194):0}	2	1
+literal	__idricManaged368	Reader.case block in clean_selected	57	4
+literal	__idricManaged369	Reader.update_reader	739	106
+literal	__idricManaged370	Reader.{update_reader:7}	2	0
+literal	__idricManaged372	Reader.{update_reader:5}	2	1
+literal	__idricManaged373	Reader.{update_reader:4}	2	1
+literal	__idricManaged374	Reader.{update_reader:3}	2	1
+literal	__idricManaged375	Reader.{update_reader:2}	2	1
+literal	__idricManaged376	Reader.{update_reader:1}	2	1
+literal	__idricManaged377	Reader.{update_reader:0}	2	1
+literal	__idricManaged379	Reader.selected_document	17	16
+literal	__idricManaged380	Reader.{selected_document:2}	17	16
+literal	__idricManaged381	Reader.{selected_document:1}	2	1
+literal	__idricManaged382	Reader.{selected_document:0}	2	1
+literal	__idricManaged384	Reader.restore_selected	17	16
+literal	__idricManaged387	Reader.remove_setlist_at	85	52
+literal	__idricManaged388	Reader.reader_view	164	148
+literal	__idricManaged394	Reader.{read_fields:1}	2	0
+literal	__idricManaged395	Reader.{read_fields:0}	2	0
+literal	__idricManaged397	Reader.{read_field:0}	2	0
+literal	__idricManaged398	Reader.original_chart	17	16
+literal	__idricManaged399	Reader.{original_chart:1}	2	1
+literal	__idricManaged400	Reader.{original_chart:0}	2	1
+literal	__idricManaged401	Reader.modify_selected	52	19
+literal	__idricManaged402	Reader.{modify_selected:0}	4	1
+literal	__idricManaged405	Reader.{known_setlist_songs:1}	2	1
+literal	__idricManaged410	Reader.encode_song	10	5
+literal	__idricManaged411	Reader.encode_setlist	6	3
+literal	__idricManaged417	Reader.{encode_originals:0}	4	2
+literal	__idricManaged418	Reader.encode_original	5	2
+literal	__idricManaged419	Reader.encode_library	282	169
+literal	__idricManaged425	Reader.edit_setlist_at	191	90
+literal	__idricManaged426	Reader.{edit_setlist_at:0}	2	1
+literal	__idricManaged429	Reader.create_setlist	34	17
+literal	__idricManaged430	Reader.clean_selected	17	16
+literal	__idricManaged432	Reader.{available_setlist_suffix:0}	2	1
+literal	__idricManaged434	Reader.{available_setlist_name:0}	2	1
+literal	__idricManaged443	Cleanup.plan_cleanup	2	2
+literal	__idricManaged444	Cleanup.part_source	2	0
+literal	__idricManaged445	Cleanup.kept_source	2	1
+literal	__idricManaged453	Chart.case block in case block in cached_token	6	3
+literal	__idricManaged454	Chart.case block in replacement_text	25	19
+literal	__idricManaged455	Chart.case block in replace_key_spans	25	19
+literal	__idricManaged460	Chart.replacement_text	24	16
+literal	__idricManaged473	Chart.recognise_line	1	0
+literal	__idricManaged479	Chart.collect_token	2	1
+literal	__idricManaged481	Chart.cached_token	5	3
+literal	__idricManaged485	Chart.advance_position	3	0
+literal	__idricManaged487	Key.print_key	4	2
+literal	__idricManaged49	ManagedCore.{unused_identifier:0}	2	1
+literal	__idricManaged490	Key.parse_key	10	0
+literal	__idricManaged493	Key.interval_between_keys	8	4
+literal	__idricManaged494	Key.diatonic_note	2	1
+literal	__idricManaged495	Key.{diatonic_note:0}	2	1
+literal	__idricManaged498	Data.SortedMap.{lookup:0}	2	1
+literal	__idricManaged499	Data.SortedMap.insertFrom	6	5
+literal	__idricManaged50	ManagedCore.transition	102	96
+literal	__idricManaged509	Data.SortedMap.Dependent.treeInsert	6	0
+literal	__idricManaged510	Data.SortedMap.Dependent.lookup	4	2
+literal	__idricManaged511	Data.SortedMap.Dependent.insert	6	0
+literal	__idricManaged59	ManagedCore.request	12	0
+literal	__idricManaged60	ManagedCore.{request:25}	10	0
+literal	__idricManaged62	ManagedCore.{request:23}	18	16
+literal	__idricManaged63	ManagedCore.{request:22}	6	0
+literal	__idricManaged66	ManagedCore.{request:19}	51	35
+literal	__idricManaged68	ManagedCore.{request:17}	4	2
+literal	__idricManaged71	ManagedCore.{request:14}	6	0
+literal	__idricManaged74	ManagedCore.{request:11}	2	1
+literal	__idricManaged76	ManagedCore.{request:9}	4	0
+literal	__idricManaged79	ManagedCore.{request:6}	4	2
+literal	__idricManaged80	ManagedCore.{request:5}	6	0
+literal	__idricManaged83	ManagedCore.{request:2}	2	1
+literal	__idricManaged86	ManagedCore.position_row	10	1
+literal	__idricManaged93	ManagedCore.fields	3	0
+literal	__idricManaged94	ManagedCore.application_request	2	0
+literal	__idricManaged95	Dictionary.read_custom_position	1	0
+literal	__idricManaged96	Dictionary.position_text	1	0
+literal	__idricRecursiveGroup___idricManaged128	checked managed recursive group Music.respell_accidentals	8	1
+literal	__idricRecursiveGroup___idricManaged192	checked managed recursive group Data.String.3990:9735:linesHelp	8	0
+literal	__idricRecursiveGroup___idricManaged218	checked managed recursive group Prelude.Types.traverse	14	2
+literal	__idricRecursiveGroup___idricManaged235	checked managed recursive group Prelude.Types.foldr	2	0
+literal	__idricRecursiveGroup___idricManaged250	checked managed recursive group Prelude.Types.takeUntil	2	0
+literal	__idricRecursiveGroup___idricManaged319	checked managed recursive group Data.List.take	2	0
+literal	__idricRecursiveGroup___idricManaged320	checked managed recursive group Data.List.tails	2	0
+literal	__idricRecursiveGroup___idricManaged321	checked managed recursive group Data.List.splitAt	4	0
+literal	__idricRecursiveGroup___idricManaged322	checked managed recursive group Data.List.span	4	0
+literal	__idricRecursiveGroup___idricManaged324	checked managed recursive group Data.List.mergeReplicate	2	0
+literal	__idricRecursiveGroup___idricManaged385	checked managed recursive group Reader.replace_song	6	0
+literal	__idricRecursiveGroup___idricManaged386	checked managed recursive group Reader.replace_setlist	6	0
+literal	__idricRecursiveGroup___idricManaged439	checked managed recursive group Cleanup.source_lines	2	0
+literal	__idricRecursiveGroup___idricManaged446	checked managed recursive group Cleanup.cleanup_parts	5	0
+literal	__idricRecursiveGroup___idricManaged463	checked managed recursive group Chart.replace_spans	34	0
+literal	__idricRecursiveGroup___idricManaged464	checked managed recursive group Chart.replace_key_spans	42	0
+literal	__idricRecursiveGroup___idricManaged465	checked managed recursive group Chart.replace_chromatic_spans	41	0
+literal	__idricRecursiveGroup___idricManaged476	checked managed recursive group Chart.line_chords	4	0
+literal	__idricRecursiveGroup___idricManaged508	checked managed recursive group Data.SortedMap.Dependent.treeInsert'	72	7
+literal	__idricTailGroup___idricManaged107	checked managed recursive group Music.case block in case block in case block in read_modifiers	177	29
+literal	__idricTailGroup___idricManaged138	checked managed recursive group Music.read_accidentals	2	0
+literal	__idricTailGroup___idricManaged158	checked managed recursive group Music.normalise_groups	2	0
+literal	__idricTailGroup___idricManaged184	checked managed recursive group Data.String.with block in ltrim	6	0
+literal	__idricTailGroup___idricManaged189	checked managed recursive group Data.String.3885:9635:words'	2	0
+literal	__idricTailGroup___idricManaged199	checked managed recursive group Data.String.parseNumWithoutSign	2	0
+literal	__idricTailGroup___idricManaged236	checked managed recursive group Prelude.Types.foldl	2	0
+literal	__idricTailGroup___idricManaged247	checked managed recursive group Prelude.Types.==	6	1
+literal	__idricTailGroup___idricManaged252	checked managed recursive group Prelude.Types.List.reverseOnto	2	0
+literal	__idricTailGroup___idricManaged256	checked managed recursive group Prelude.Types.List.mapMaybeAppend	3	0
+literal	__idricTailGroup___idricManaged257	checked managed recursive group Prelude.Types.List.mapAppend	2	0
+literal	__idricTailGroup___idricManaged259	checked managed recursive group Prelude.Types.List.lengthPlus	2	1
+literal	__idricTailGroup___idricManaged262	checked managed recursive group Prelude.Types.List.filterAppend	2	0
+literal	__idricTailGroup___idricManaged269	checked managed recursive group Prelude.Types.SnocList.(<>>)	2	0
+literal	__idricTailGroup___idricManaged325	checked managed recursive group Data.List.lookupBy	4	0
+literal	__idricTailGroup___idricManaged329	checked managed recursive group Data.List.isPrefixOfBy	4	0
+literal	__idricTailGroup___idricManaged335	checked managed recursive group Data.List.find	2	0
+literal	__idricTailGroup___idricManaged336	checked managed recursive group Data.List.drop	2	1
+literal	__idricTailGroup___idricManaged351	checked managed recursive group Reader.case block in read_library_records	225	10
+literal	__idricTailGroup___idricManaged378	checked managed recursive group Reader.split_field_chars	2	0
+literal	__idricTailGroup___idricManaged391	checked managed recursive group Reader.read_number	2	0
+literal	__idricTailGroup___idricManaged437	checked managed recursive group Cleanup.widget_body	2	0
+literal	__idricTailGroup___idricManaged451	checked managed recursive group Chart.case block in case block in replace_view	77	51
+literal	__idricTailGroup___idricManaged480	checked managed recursive group Chart.chord_only_line	4	0
+literal	__idricTailGroup___idricManaged482	checked managed recursive group Chart.bracketed	10	1
+literal	__idricTailGroup___idricManaged507	checked managed recursive group Data.SortedMap.Dependent.treeLookup	44	29
+fields	__idricApply	checked managed closure application	384	0
+fields	__idricManaged100	Dictionary.{custom_diagram:2}	4	0
+fields	__idricManaged102	Dictionary.{custom_diagram:0}	2	0
+fields	__idricManaged103	Music.case block in case block in case block in parse_characters	4	0
+fields	__idricManaged104	Music.case block in case block in parse_characters	7	0
+fields	__idricManaged105	Music.case block in parse_characters	3	0
+fields	__idricManaged106	Music.case block in canonical_structure	15	0
+fields	__idricManaged113	Music.case block in read_changed_degree	2	0
+fields	__idricManaged114	Music.{case block in read_changed_degree (12121):0}	2	0
+fields	__idricManaged115	Music.case block in case block in case block in case block in replace_root_spelling	3	0
+fields	__idricManaged116	Music.case block in print_chord	3	0
+fields	__idricManaged117	Music.case block in case block in case block in chromatic_prefer_flats	3	0
+fields	__idricManaged122	Music.transpose_note	5	0
+fields	__idricManaged123	Music.transpose_chromatic_chord	2	0
+fields	__idricManaged125	Music.transpose_chord	8	0
+fields	__idricManaged127	Music.sounding_pitch	2	0
+fields	__idricManaged129	Music.replace_root_spelling	6	0
+fields	__idricManaged131	Music.read_quality	42	0
+fields	__idricManaged132	Music.read_note	2	0
+fields	__idricManaged133	Music.{read_note:0}	2	0
+fields	__idricManaged136	Music.read_degree	4	0
+fields	__idricManaged140	Music.print_note	2	0
+fields	__idricManaged141	Music.print_chord	9	0
+fields	__idricManaged153	Music.parse_note	3	0
+fields	__idricManaged162	Music.interval_between_notes	8	0
+fields	__idricManaged164	Music.fingering_lookup_key	8	0
+fields	__idricManaged167	Music.degree_text	2	0
+fields	__idricManaged168	Music.chromatic_prefer_flats	5	0
+fields	__idricManaged169	Music.chromatic_note_cost	3	0
+fields	__idricManaged171	Music.chromatic_chord_cost	2	0
+fields	__idricManaged175	Music.chromatic_accidental_bound	3	0
+fields	__idricManaged176	Music.{chromatic_accidental_bound:1}	1	0
+fields	__idricManaged178	Music.canonical_structure	3	0
+fields	__idricManaged180	Data.String.with block in parseInteger,parseIntTrimmed	8	0
+fields	__idricManaged181	Data.String.{with block in parseInteger,parseIntTrimmed (10343):1}	2	0
+fields	__idricManaged182	Data.String.{with block in parseInteger,parseIntTrimmed (10343):0}	2	0
+fields	__idricManaged183	Data.String.with block in parsePositive,parsePosTrimmed	8	0
+fields	__idricManaged185	Data.String.with block in asList	4	0
+fields	__idricManaged212	Data.Maybe.fromMaybe	1	0
+fields	__idricManaged214	Prelude.Basics.uncurry	2	0
+fields	__idricManaged216	Builtin.snd	1	0
+fields	__idricManaged217	Builtin.fst	1	0
+fields	__idricManaged225	Prelude.Types.rangeFromTo	1	0
+fields	__idricManaged226	Prelude.Types.{rangeFromTo_Range_$a:3}	3	0
+fields	__idricManaged227	Prelude.Types.{rangeFromTo_Range_$a:2}	1	0
+fields	__idricManaged228	Prelude.Types.{rangeFromTo_Range_$a:1}	4	0
+fields	__idricManaged229	Prelude.Types.{rangeFromTo_Range_$a:0}	1	0
+fields	__idricManaged234	Prelude.Types.map	1	0
+fields	__idricManaged237	Prelude.Types.foldlM	2	0
+fields	__idricManaged238	Prelude.Types.{foldlM_Foldable_List:1}	1	0
+fields	__idricManaged240	Prelude.Types.foldMap	1	0
+fields	__idricManaged241	Prelude.Types.{foldMap_Foldable_List:0}	1	0
+fields	__idricManaged243	Prelude.Types.>>=	1	0
+fields	__idricManaged244	Prelude.Types.>>=	2	0
+fields	__idricManaged246	Prelude.Types.==	3	0
+fields	__idricManaged255	Prelude.Types.maybe	1	0
+fields	__idricManaged264	checked managed foreign service	2	0
+fields	__idricManaged265	Prelude.Types.elemBy	1	0
+fields	__idricManaged266	Prelude.Types.elem	1	0
+fields	__idricManaged305	Prelude.Show.compare	2	0
+fields	__idricManaged326	Data.List.lookup	1	0
+fields	__idricManaged328	Data.List.isSuffixOf	1	0
+fields	__idricManaged330	Data.List.isPrefixOf	1	0
+fields	__idricManaged333	Data.List.isInfixOf	1	0
+fields	__idricManaged334	Data.List.intersperse	2	0
+fields	__idricManaged338	Decidable.Equality.decEq	1	0
+fields	__idricManaged344	Reader.case block in read_library_records	5	0
+fields	__idricManaged345	Reader.{case block in read_library_records (12705):0}	16	0
+fields	__idricManaged346	Reader.case block in case block in read_library_records	21	0
+fields	__idricManaged347	Reader.case block in read_library_records	7	0
+fields	__idricManaged350	Reader.{case block in read_library_records (12463):0}	1	0
+fields	__idricManaged359	Reader.case block in encode_library	3	0
+fields	__idricManaged360	Reader.case block in encode_library	3	0
+fields	__idricManaged361	Reader.case block in case block in reader_text	7	0
+fields	__idricManaged362	Reader.case block in reader_text	8	0
+fields	__idricManaged363	Reader.case block in case block in restore_selected	31	0
+fields	__idricManaged364	Reader.{case block in case block in restore_selected (8573):0}	1	0
+fields	__idricManaged365	Reader.case block in restore_selected	17	0
+fields	__idricManaged366	Reader.case block in case block in clean_selected	49	0
+fields	__idricManaged367	Reader.{case block in case block in clean_selected (8194):0}	1	0
+fields	__idricManaged368	Reader.case block in clean_selected	53	0
+fields	__idricManaged369	Reader.update_reader	415	0
+fields	__idricManaged370	Reader.{update_reader:7}	2	0
+fields	__idricManaged372	Reader.{update_reader:5}	1	0
+fields	__idricManaged373	Reader.{update_reader:4}	1	0
+fields	__idricManaged374	Reader.{update_reader:3}	1	0
+fields	__idricManaged375	Reader.{update_reader:2}	1	0
+fields	__idricManaged376	Reader.{update_reader:1}	1	0
+fields	__idricManaged377	Reader.{update_reader:0}	1	0
+fields	__idricManaged379	Reader.selected_document	1	0
+fields	__idricManaged380	Reader.{selected_document:2}	1	0
+fields	__idricManaged381	Reader.{selected_document:1}	1	0
+fields	__idricManaged382	Reader.{selected_document:0}	1	0
+fields	__idricManaged384	Reader.restore_selected	1	0
+fields	__idricManaged387	Reader.remove_setlist_at	33	0
+fields	__idricManaged388	Reader.reader_view	16	0
+fields	__idricManaged394	Reader.{read_fields:1}	2	0
+fields	__idricManaged395	Reader.{read_fields:0}	2	0
+fields	__idricManaged397	Reader.{read_field:0}	2	0
+fields	__idricManaged398	Reader.original_chart	1	0
+fields	__idricManaged399	Reader.{original_chart:1}	1	0
+fields	__idricManaged400	Reader.{original_chart:0}	1	0
+fields	__idricManaged401	Reader.modify_selected	33	0
+fields	__idricManaged402	Reader.{modify_selected:0}	3	0
+fields	__idricManaged405	Reader.{known_setlist_songs:1}	1	0
+fields	__idricManaged410	Reader.encode_song	5	0
+fields	__idricManaged411	Reader.encode_setlist	3	0
+fields	__idricManaged417	Reader.{encode_originals:0}	2	0
+fields	__idricManaged418	Reader.encode_original	3	0
+fields	__idricManaged419	Reader.encode_library	20	0
+fields	__idricManaged425	Reader.edit_setlist_at	101	0
+fields	__idricManaged426	Reader.{edit_setlist_at:0}	1	0
+fields	__idricManaged429	Reader.create_setlist	17	0
+fields	__idricManaged430	Reader.clean_selected	1	0
+fields	__idricManaged432	Reader.{available_setlist_suffix:0}	1	0
+fields	__idricManaged434	Reader.{available_setlist_name:0}	1	0
+fields	__idricManaged444	Cleanup.part_source	2	0
+fields	__idricManaged445	Cleanup.kept_source	1	0
+fields	__idricManaged453	Chart.case block in case block in cached_token	3	0
+fields	__idricManaged454	Chart.case block in replacement_text	6	0
+fields	__idricManaged455	Chart.case block in replace_key_spans	6	0
+fields	__idricManaged460	Chart.replacement_text	8	0
+fields	__idricManaged473	Chart.recognise_line	1	0
+fields	__idricManaged479	Chart.collect_token	1	0
+fields	__idricManaged481	Chart.cached_token	2	0
+fields	__idricManaged485	Chart.advance_position	3	0
+fields	__idricManaged487	Key.print_key	2	0
+fields	__idricManaged49	ManagedCore.{unused_identifier:0}	1	0
+fields	__idricManaged490	Key.parse_key	10	0
+fields	__idricManaged493	Key.interval_between_keys	4	0
+fields	__idricManaged494	Key.diatonic_note	1	0
+fields	__idricManaged495	Key.{diatonic_note:0}	1	0
+fields	__idricManaged498	Data.SortedMap.{lookup:0}	1	0
+fields	__idricManaged499	Data.SortedMap.insertFrom	1	0
+fields	__idricManaged50	ManagedCore.transition	6	0
+fields	__idricManaged509	Data.SortedMap.Dependent.treeInsert	6	0
+fields	__idricManaged510	Data.SortedMap.Dependent.lookup	2	0
+fields	__idricManaged511	Data.SortedMap.Dependent.insert	6	0
+fields	__idricManaged59	ManagedCore.request	12	0
+fields	__idricManaged60	ManagedCore.{request:25}	10	0
+fields	__idricManaged62	ManagedCore.{request:23}	2	0
+fields	__idricManaged63	ManagedCore.{request:22}	6	0
+fields	__idricManaged66	ManagedCore.{request:19}	16	0
+fields	__idricManaged68	ManagedCore.{request:17}	2	0
+fields	__idricManaged71	ManagedCore.{request:14}	6	0
+fields	__idricManaged74	ManagedCore.{request:11}	1	0
+fields	__idricManaged76	ManagedCore.{request:9}	4	0
+fields	__idricManaged79	ManagedCore.{request:6}	2	0
+fields	__idricManaged80	ManagedCore.{request:5}	6	0
+fields	__idricManaged83	ManagedCore.{request:2}	1	0
+fields	__idricManaged86	ManagedCore.position_row	9	0
+fields	__idricManaged93	ManagedCore.fields	3	0
+fields	__idricManaged94	ManagedCore.application_request	2	0
+fields	__idricManaged95	Dictionary.read_custom_position	1	0
+fields	__idricManaged96	Dictionary.position_text	1	0
+fields	__idricRecursiveGroup___idricManaged128	checked managed recursive group Music.respell_accidentals	6	0
+fields	__idricRecursiveGroup___idricManaged192	checked managed recursive group Data.String.3990:9735:linesHelp	8	0
+fields	__idricRecursiveGroup___idricManaged218	checked managed recursive group Prelude.Types.traverse	6	0
+fields	__idricRecursiveGroup___idricManaged235	checked managed recursive group Prelude.Types.foldr	2	0
+fields	__idricRecursiveGroup___idricManaged250	checked managed recursive group Prelude.Types.takeUntil	2	0
+fields	__idricRecursiveGroup___idricManaged319	checked managed recursive group Data.List.take	2	0
+fields	__idricRecursiveGroup___idricManaged320	checked managed recursive group Data.List.tails	1	0
+fields	__idricRecursiveGroup___idricManaged321	checked managed recursive group Data.List.splitAt	4	0
+fields	__idricRecursiveGroup___idricManaged322	checked managed recursive group Data.List.span	4	0
+fields	__idricRecursiveGroup___idricManaged324	checked managed recursive group Data.List.mergeReplicate	2	0
+fields	__idricRecursiveGroup___idricManaged385	checked managed recursive group Reader.replace_song	4	0
+fields	__idricRecursiveGroup___idricManaged386	checked managed recursive group Reader.replace_setlist	4	0
+fields	__idricRecursiveGroup___idricManaged439	checked managed recursive group Cleanup.source_lines	2	0
+fields	__idricRecursiveGroup___idricManaged446	checked managed recursive group Cleanup.cleanup_parts	5	0
+fields	__idricRecursiveGroup___idricManaged463	checked managed recursive group Chart.replace_spans	11	0
+fields	__idricRecursiveGroup___idricManaged464	checked managed recursive group Chart.replace_key_spans	12	0
+fields	__idricRecursiveGroup___idricManaged465	checked managed recursive group Chart.replace_chromatic_spans	15	0
+fields	__idricRecursiveGroup___idricManaged476	checked managed recursive group Chart.line_chords	4	0
+fields	__idricRecursiveGroup___idricManaged508	checked managed recursive group Data.SortedMap.Dependent.treeInsert'	44	0
+fields	__idricTailGroup___idricManaged107	checked managed recursive group Music.case block in case block in case block in read_modifiers	148	0
+fields	__idricTailGroup___idricManaged138	checked managed recursive group Music.read_accidentals	2	0
+fields	__idricTailGroup___idricManaged158	checked managed recursive group Music.normalise_groups	2	0
+fields	__idricTailGroup___idricManaged184	checked managed recursive group Data.String.with block in ltrim	6	0
+fields	__idricTailGroup___idricManaged189	checked managed recursive group Data.String.3885:9635:words'	2	0
+fields	__idricTailGroup___idricManaged199	checked managed recursive group Data.String.parseNumWithoutSign	2	0
+fields	__idricTailGroup___idricManaged236	checked managed recursive group Prelude.Types.foldl	2	0
+fields	__idricTailGroup___idricManaged247	checked managed recursive group Prelude.Types.==	5	0
+fields	__idricTailGroup___idricManaged252	checked managed recursive group Prelude.Types.List.reverseOnto	2	0
+fields	__idricTailGroup___idricManaged256	checked managed recursive group Prelude.Types.List.mapMaybeAppend	3	0
+fields	__idricTailGroup___idricManaged257	checked managed recursive group Prelude.Types.List.mapAppend	2	0
+fields	__idricTailGroup___idricManaged259	checked managed recursive group Prelude.Types.List.lengthPlus	1	0
+fields	__idricTailGroup___idricManaged262	checked managed recursive group Prelude.Types.List.filterAppend	2	0
+fields	__idricTailGroup___idricManaged269	checked managed recursive group Prelude.Types.SnocList.(<>>)	2	0
+fields	__idricTailGroup___idricManaged325	checked managed recursive group Data.List.lookupBy	4	0
+fields	__idricTailGroup___idricManaged329	checked managed recursive group Data.List.isPrefixOfBy	4	0
+fields	__idricTailGroup___idricManaged335	checked managed recursive group Data.List.find	2	0
+fields	__idricTailGroup___idricManaged336	checked managed recursive group Data.List.drop	1	0
+fields	__idricTailGroup___idricManaged351	checked managed recursive group Reader.case block in read_library_records	215	0
+fields	__idricTailGroup___idricManaged378	checked managed recursive group Reader.split_field_chars	2	0
+fields	__idricTailGroup___idricManaged391	checked managed recursive group Reader.read_number	2	0
+fields	__idricTailGroup___idricManaged437	checked managed recursive group Cleanup.widget_body	2	0
+fields	__idricTailGroup___idricManaged451	checked managed recursive group Chart.case block in case block in replace_view	26	0
+fields	__idricTailGroup___idricManaged480	checked managed recursive group Chart.chord_only_line	4	0
+fields	__idricTailGroup___idricManaged482	checked managed recursive group Chart.bracketed	9	0
+fields	__idricTailGroup___idricManaged507	checked managed recursive group Data.SortedMap.Dependent.treeLookup	15	0
+frames	__idricApply	checked managed closure application	384	0
+frames	__idricManaged100	Dictionary.{custom_diagram:2}	4	0
+frames	__idricManaged102	Dictionary.{custom_diagram:0}	2	0
+frames	__idricManaged103	Music.case block in case block in case block in parse_characters	4	0
+frames	__idricManaged104	Music.case block in case block in parse_characters	7	0
+frames	__idricManaged105	Music.case block in parse_characters	3	0
+frames	__idricManaged106	Music.case block in canonical_structure	17	2
+frames	__idricManaged113	Music.case block in read_changed_degree	2	0
+frames	__idricManaged114	Music.{case block in read_changed_degree (12121):0}	2	0
+frames	__idricManaged115	Music.case block in case block in case block in case block in replace_root_spelling	4	1
+frames	__idricManaged116	Music.case block in print_chord	3	0
+frames	__idricManaged117	Music.case block in case block in case block in chromatic_prefer_flats	5	2
+frames	__idricManaged122	Music.transpose_note	10	5
+frames	__idricManaged123	Music.transpose_chromatic_chord	2	0
+frames	__idricManaged125	Music.transpose_chord	24	16
+frames	__idricManaged127	Music.sounding_pitch	4	2
+frames	__idricManaged129	Music.replace_root_spelling	7	1
+frames	__idricManaged131	Music.read_quality	42	0
+frames	__idricManaged132	Music.read_note	2	0
+frames	__idricManaged133	Music.{read_note:0}	2	0
+frames	__idricManaged136	Music.read_degree	4	0
+frames	__idricManaged140	Music.print_note	4	2
+frames	__idricManaged141	Music.print_chord	72	63
+frames	__idricManaged152	Music.possible_chord_start	1	1
+frames	__idricManaged153	Music.parse_note	3	0
+frames	__idricManaged162	Music.interval_between_notes	16	8
+frames	__idricManaged164	Music.fingering_lookup_key	24	16
+frames	__idricManaged167	Music.degree_text	4	2
+frames	__idricManaged168	Music.chromatic_prefer_flats	28	23
+frames	__idricManaged169	Music.chromatic_note_cost	6	3
+frames	__idricManaged171	Music.chromatic_chord_cost	16	14
+frames	__idricManaged175	Music.chromatic_accidental_bound	18	15
+frames	__idricManaged176	Music.{chromatic_accidental_bound:1}	2	1
+frames	__idricManaged178	Music.canonical_structure	24	21
+frames	__idricManaged180	Data.String.with block in parseInteger,parseIntTrimmed	16	8
+frames	__idricManaged181	Data.String.{with block in parseInteger,parseIntTrimmed (10343):1}	6	4
+frames	__idricManaged182	Data.String.{with block in parseInteger,parseIntTrimmed (10343):0}	6	4
+frames	__idricManaged183	Data.String.with block in parsePositive,parsePosTrimmed	16	8
+frames	__idricManaged185	Data.String.with block in asList	4	0
+frames	__idricManaged211	Data.Maybe.isJust	1	1
+frames	__idricManaged212	Data.Maybe.fromMaybe	1	0
+frames	__idricManaged214	Prelude.Basics.uncurry	2	0
+frames	__idricManaged216	Builtin.snd	2	1
+frames	__idricManaged217	Builtin.fst	2	1
+frames	__idricManaged225	Prelude.Types.rangeFromTo	8	7
+frames	__idricManaged226	Prelude.Types.{rangeFromTo_Range_$a:3}	9	6
+frames	__idricManaged227	Prelude.Types.{rangeFromTo_Range_$a:2}	8	7
+frames	__idricManaged228	Prelude.Types.{rangeFromTo_Range_$a:1}	12	8
+frames	__idricManaged229	Prelude.Types.{rangeFromTo_Range_$a:0}	8	7
+frames	__idricManaged231	Prelude.Types.null	2	2
+frames	__idricManaged234	Prelude.Types.map	1	0
+frames	__idricManaged237	Prelude.Types.foldlM	6	4
+frames	__idricManaged238	Prelude.Types.{foldlM_Foldable_List:1}	3	2
+frames	__idricManaged240	Prelude.Types.foldMap	2	1
+frames	__idricManaged241	Prelude.Types.{foldMap_Foldable_List:0}	2	1
+frames	__idricManaged243	Prelude.Types.>>=	1	0
+frames	__idricManaged244	Prelude.Types.>>=	2	0
+frames	__idricManaged246	Prelude.Types.==	5	2
+frames	__idricManaged255	Prelude.Types.maybe	1	0
+frames	__idricManaged264	checked managed foreign service	2	0
+frames	__idricManaged265	Prelude.Types.elemBy	6	5
+frames	__idricManaged266	Prelude.Types.elem	2	1
+frames	__idricManaged305	Prelude.Show.compare	2	0
+frames	__idricManaged310	Prelude.Show.precCon	1	1
+frames	__idricManaged326	Data.List.lookup	2	1
+frames	__idricManaged328	Data.List.isSuffixOf	2	1
+frames	__idricManaged330	Data.List.isPrefixOf	2	1
+frames	__idricManaged333	Data.List.isInfixOf	2	1
+frames	__idricManaged334	Data.List.intersperse	2	0
+frames	__idricManaged338	Decidable.Equality.decEq	2	1
+frames	__idricManaged344	Reader.case block in read_library_records	5	0
+frames	__idricManaged345	Reader.{case block in read_library_records (12705):0}	17	1
+frames	__idricManaged346	Reader.case block in case block in read_library_records	26	5
+frames	__idricManaged347	Reader.case block in read_library_records	7	0
+frames	__idricManaged350	Reader.{case block in read_library_records (12463):0}	17	16
+frames	__idricManaged359	Reader.case block in encode_library	5	2
+frames	__idricManaged360	Reader.case block in encode_library	5	2
+frames	__idricManaged361	Reader.case block in case block in reader_text	73	66
+frames	__idricManaged362	Reader.case block in reader_text	89	81
+frames	__idricManaged363	Reader.case block in case block in restore_selected	35	4
+frames	__idricManaged364	Reader.{case block in case block in restore_selected (8573):0}	2	1
+frames	__idricManaged365	Reader.case block in restore_selected	18	1
+frames	__idricManaged366	Reader.case block in case block in clean_selected	89	40
+frames	__idricManaged367	Reader.{case block in case block in clean_selected (8194):0}	2	1
+frames	__idricManaged368	Reader.case block in clean_selected	57	4
+frames	__idricManaged369	Reader.update_reader	739	106
+frames	__idricManaged370	Reader.{update_reader:7}	2	0
+frames	__idricManaged372	Reader.{update_reader:5}	2	1
+frames	__idricManaged373	Reader.{update_reader:4}	2	1
+frames	__idricManaged374	Reader.{update_reader:3}	2	1
+frames	__idricManaged375	Reader.{update_reader:2}	2	1
+frames	__idricManaged376	Reader.{update_reader:1}	2	1
+frames	__idricManaged377	Reader.{update_reader:0}	2	1
+frames	__idricManaged379	Reader.selected_document	17	16
+frames	__idricManaged380	Reader.{selected_document:2}	17	16
+frames	__idricManaged381	Reader.{selected_document:1}	2	1
+frames	__idricManaged382	Reader.{selected_document:0}	2	1
+frames	__idricManaged384	Reader.restore_selected	17	16
+frames	__idricManaged387	Reader.remove_setlist_at	85	52
+frames	__idricManaged388	Reader.reader_view	164	148
+frames	__idricManaged394	Reader.{read_fields:1}	2	0
+frames	__idricManaged395	Reader.{read_fields:0}	2	0
+frames	__idricManaged397	Reader.{read_field:0}	2	0
+frames	__idricManaged398	Reader.original_chart	17	16
+frames	__idricManaged399	Reader.{original_chart:1}	2	1
+frames	__idricManaged400	Reader.{original_chart:0}	2	1
+frames	__idricManaged401	Reader.modify_selected	52	19
+frames	__idricManaged402	Reader.{modify_selected:0}	4	1
+frames	__idricManaged405	Reader.{known_setlist_songs:1}	2	1
+frames	__idricManaged410	Reader.encode_song	10	5
+frames	__idricManaged411	Reader.encode_setlist	6	3
+frames	__idricManaged417	Reader.{encode_originals:0}	4	2
+frames	__idricManaged418	Reader.encode_original	5	2
+frames	__idricManaged419	Reader.encode_library	282	169
+frames	__idricManaged425	Reader.edit_setlist_at	191	90
+frames	__idricManaged426	Reader.{edit_setlist_at:0}	2	1
+frames	__idricManaged429	Reader.create_setlist	34	17
+frames	__idricManaged430	Reader.clean_selected	17	16
+frames	__idricManaged432	Reader.{available_setlist_suffix:0}	2	1
+frames	__idricManaged434	Reader.{available_setlist_name:0}	2	1
+frames	__idricManaged443	Cleanup.plan_cleanup	2	2
+frames	__idricManaged444	Cleanup.part_source	2	0
+frames	__idricManaged445	Cleanup.kept_source	2	1
+frames	__idricManaged453	Chart.case block in case block in cached_token	6	3
+frames	__idricManaged454	Chart.case block in replacement_text	25	19
+frames	__idricManaged455	Chart.case block in replace_key_spans	25	19
+frames	__idricManaged460	Chart.replacement_text	24	16
+frames	__idricManaged473	Chart.recognise_line	1	0
+frames	__idricManaged479	Chart.collect_token	2	1
+frames	__idricManaged481	Chart.cached_token	5	3
+frames	__idricManaged485	Chart.advance_position	3	0
+frames	__idricManaged487	Key.print_key	4	2
+frames	__idricManaged49	ManagedCore.{unused_identifier:0}	2	1
+frames	__idricManaged490	Key.parse_key	10	0
+frames	__idricManaged493	Key.interval_between_keys	8	4
+frames	__idricManaged494	Key.diatonic_note	2	1
+frames	__idricManaged495	Key.{diatonic_note:0}	2	1
+frames	__idricManaged498	Data.SortedMap.{lookup:0}	2	1
+frames	__idricManaged499	Data.SortedMap.insertFrom	6	5
+frames	__idricManaged50	ManagedCore.transition	102	96
+frames	__idricManaged509	Data.SortedMap.Dependent.treeInsert	6	0
+frames	__idricManaged510	Data.SortedMap.Dependent.lookup	4	2
+frames	__idricManaged511	Data.SortedMap.Dependent.insert	6	0
+frames	__idricManaged59	ManagedCore.request	12	0
+frames	__idricManaged60	ManagedCore.{request:25}	10	0
+frames	__idricManaged62	ManagedCore.{request:23}	18	16
+frames	__idricManaged63	ManagedCore.{request:22}	6	0
+frames	__idricManaged66	ManagedCore.{request:19}	51	35
+frames	__idricManaged68	ManagedCore.{request:17}	4	2
+frames	__idricManaged71	ManagedCore.{request:14}	6	0
+frames	__idricManaged74	ManagedCore.{request:11}	2	1
+frames	__idricManaged76	ManagedCore.{request:9}	4	0
+frames	__idricManaged79	ManagedCore.{request:6}	4	2
+frames	__idricManaged80	ManagedCore.{request:5}	6	0
+frames	__idricManaged83	ManagedCore.{request:2}	2	1
+frames	__idricManaged86	ManagedCore.position_row	10	1
+frames	__idricManaged93	ManagedCore.fields	3	0
+frames	__idricManaged94	ManagedCore.application_request	2	0
+frames	__idricManaged95	Dictionary.read_custom_position	1	0
+frames	__idricManaged96	Dictionary.position_text	1	0
+frames	__idricRecursiveGroup___idricManaged128	checked managed recursive group Music.respell_accidentals	8	2
+frames	__idricRecursiveGroup___idricManaged192	checked managed recursive group Data.String.3990:9735:linesHelp	8	0
+frames	__idricRecursiveGroup___idricManaged218	checked managed recursive group Prelude.Types.traverse	14	8
+frames	__idricRecursiveGroup___idricManaged235	checked managed recursive group Prelude.Types.foldr	2	0
+frames	__idricRecursiveGroup___idricManaged250	checked managed recursive group Prelude.Types.takeUntil	2	0
+frames	__idricRecursiveGroup___idricManaged319	checked managed recursive group Data.List.take	2	0
+frames	__idricRecursiveGroup___idricManaged320	checked managed recursive group Data.List.tails	2	1
+frames	__idricRecursiveGroup___idricManaged321	checked managed recursive group Data.List.splitAt	4	0
+frames	__idricRecursiveGroup___idricManaged322	checked managed recursive group Data.List.span	4	0
+frames	__idricRecursiveGroup___idricManaged324	checked managed recursive group Data.List.mergeReplicate	2	0
+frames	__idricRecursiveGroup___idricManaged385	checked managed recursive group Reader.replace_song	6	2
+frames	__idricRecursiveGroup___idricManaged386	checked managed recursive group Reader.replace_setlist	6	2
+frames	__idricRecursiveGroup___idricManaged439	checked managed recursive group Cleanup.source_lines	2	0
+frames	__idricRecursiveGroup___idricManaged446	checked managed recursive group Cleanup.cleanup_parts	5	0
+frames	__idricRecursiveGroup___idricManaged463	checked managed recursive group Chart.replace_spans	34	23
+frames	__idricRecursiveGroup___idricManaged464	checked managed recursive group Chart.replace_key_spans	42	30
+frames	__idricRecursiveGroup___idricManaged465	checked managed recursive group Chart.replace_chromatic_spans	41	26
+frames	__idricRecursiveGroup___idricManaged476	checked managed recursive group Chart.line_chords	4	0
+frames	__idricRecursiveGroup___idricManaged508	checked managed recursive group Data.SortedMap.Dependent.treeInsert'	72	28
+frames	__idricTailGroup___idricManaged107	checked managed recursive group Music.case block in case block in case block in read_modifiers	177	29
+frames	__idricTailGroup___idricManaged138	checked managed recursive group Music.read_accidentals	2	0
+frames	__idricTailGroup___idricManaged158	checked managed recursive group Music.normalise_groups	2	0
+frames	__idricTailGroup___idricManaged184	checked managed recursive group Data.String.with block in ltrim	6	0
+frames	__idricTailGroup___idricManaged189	checked managed recursive group Data.String.3885:9635:words'	2	0
+frames	__idricTailGroup___idricManaged199	checked managed recursive group Data.String.parseNumWithoutSign	2	0
+frames	__idricTailGroup___idricManaged236	checked managed recursive group Prelude.Types.foldl	2	0
+frames	__idricTailGroup___idricManaged247	checked managed recursive group Prelude.Types.==	6	1
+frames	__idricTailGroup___idricManaged252	checked managed recursive group Prelude.Types.List.reverseOnto	2	0
+frames	__idricTailGroup___idricManaged256	checked managed recursive group Prelude.Types.List.mapMaybeAppend	3	0
+frames	__idricTailGroup___idricManaged257	checked managed recursive group Prelude.Types.List.mapAppend	2	0
+frames	__idricTailGroup___idricManaged259	checked managed recursive group Prelude.Types.List.lengthPlus	2	1
+frames	__idricTailGroup___idricManaged262	checked managed recursive group Prelude.Types.List.filterAppend	2	0
+frames	__idricTailGroup___idricManaged269	checked managed recursive group Prelude.Types.SnocList.(<>>)	2	0
+frames	__idricTailGroup___idricManaged325	checked managed recursive group Data.List.lookupBy	4	0
+frames	__idricTailGroup___idricManaged329	checked managed recursive group Data.List.isPrefixOfBy	4	0
+frames	__idricTailGroup___idricManaged335	checked managed recursive group Data.List.find	2	0
+frames	__idricTailGroup___idricManaged336	checked managed recursive group Data.List.drop	2	1
+frames	__idricTailGroup___idricManaged351	checked managed recursive group Reader.case block in read_library_records	225	10
+frames	__idricTailGroup___idricManaged378	checked managed recursive group Reader.split_field_chars	2	0
+frames	__idricTailGroup___idricManaged391	checked managed recursive group Reader.read_number	2	0
+frames	__idricTailGroup___idricManaged437	checked managed recursive group Cleanup.widget_body	2	0
+frames	__idricTailGroup___idricManaged451	checked managed recursive group Chart.case block in case block in replace_view	77	51
+frames	__idricTailGroup___idricManaged480	checked managed recursive group Chart.chord_only_line	4	0
+frames	__idricTailGroup___idricManaged482	checked managed recursive group Chart.bracketed	10	1
+frames	__idricTailGroup___idricManaged507	checked managed recursive group Data.SortedMap.Dependent.treeLookup	44	29
+combined	__idricApply	checked managed closure application	384	0
+combined	__idricManaged100	Dictionary.{custom_diagram:2}	4	0
+combined	__idricManaged102	Dictionary.{custom_diagram:0}	2	0
+combined	__idricManaged103	Music.case block in case block in case block in parse_characters	4	0
+combined	__idricManaged104	Music.case block in case block in parse_characters	7	0
+combined	__idricManaged105	Music.case block in parse_characters	3	0
+combined	__idricManaged106	Music.case block in canonical_structure	15	0
+combined	__idricManaged113	Music.case block in read_changed_degree	2	0
+combined	__idricManaged114	Music.{case block in read_changed_degree (12121):0}	2	0
+combined	__idricManaged115	Music.case block in case block in case block in case block in replace_root_spelling	3	0
+combined	__idricManaged116	Music.case block in print_chord	3	0
+combined	__idricManaged117	Music.case block in case block in case block in chromatic_prefer_flats	3	0
+combined	__idricManaged122	Music.transpose_note	5	0
+combined	__idricManaged123	Music.transpose_chromatic_chord	2	0
+combined	__idricManaged125	Music.transpose_chord	8	0
+combined	__idricManaged127	Music.sounding_pitch	2	0
+combined	__idricManaged129	Music.replace_root_spelling	6	0
+combined	__idricManaged131	Music.read_quality	42	0
+combined	__idricManaged132	Music.read_note	2	0
+combined	__idricManaged133	Music.{read_note:0}	2	0
+combined	__idricManaged136	Music.read_degree	4	0
+combined	__idricManaged140	Music.print_note	2	0
+combined	__idricManaged141	Music.print_chord	9	0
+combined	__idricManaged153	Music.parse_note	3	0
+combined	__idricManaged162	Music.interval_between_notes	8	0
+combined	__idricManaged164	Music.fingering_lookup_key	8	0
+combined	__idricManaged167	Music.degree_text	2	0
+combined	__idricManaged168	Music.chromatic_prefer_flats	5	0
+combined	__idricManaged169	Music.chromatic_note_cost	3	0
+combined	__idricManaged171	Music.chromatic_chord_cost	2	0
+combined	__idricManaged175	Music.chromatic_accidental_bound	3	0
+combined	__idricManaged176	Music.{chromatic_accidental_bound:1}	1	0
+combined	__idricManaged178	Music.canonical_structure	3	0
+combined	__idricManaged180	Data.String.with block in parseInteger,parseIntTrimmed	8	0
+combined	__idricManaged181	Data.String.{with block in parseInteger,parseIntTrimmed (10343):1}	2	0
+combined	__idricManaged182	Data.String.{with block in parseInteger,parseIntTrimmed (10343):0}	2	0
+combined	__idricManaged183	Data.String.with block in parsePositive,parsePosTrimmed	8	0
+combined	__idricManaged185	Data.String.with block in asList	4	0
+combined	__idricManaged212	Data.Maybe.fromMaybe	1	0
+combined	__idricManaged214	Prelude.Basics.uncurry	2	0
+combined	__idricManaged216	Builtin.snd	1	0
+combined	__idricManaged217	Builtin.fst	1	0
+combined	__idricManaged225	Prelude.Types.rangeFromTo	1	0
+combined	__idricManaged226	Prelude.Types.{rangeFromTo_Range_$a:3}	3	0
+combined	__idricManaged227	Prelude.Types.{rangeFromTo_Range_$a:2}	1	0
+combined	__idricManaged228	Prelude.Types.{rangeFromTo_Range_$a:1}	4	0
+combined	__idricManaged229	Prelude.Types.{rangeFromTo_Range_$a:0}	1	0
+combined	__idricManaged234	Prelude.Types.map	1	0
+combined	__idricManaged237	Prelude.Types.foldlM	2	0
+combined	__idricManaged238	Prelude.Types.{foldlM_Foldable_List:1}	1	0
+combined	__idricManaged240	Prelude.Types.foldMap	1	0
+combined	__idricManaged241	Prelude.Types.{foldMap_Foldable_List:0}	1	0
+combined	__idricManaged243	Prelude.Types.>>=	1	0
+combined	__idricManaged244	Prelude.Types.>>=	2	0
+combined	__idricManaged246	Prelude.Types.==	3	0
+combined	__idricManaged255	Prelude.Types.maybe	1	0
+combined	__idricManaged264	checked managed foreign service	2	0
+combined	__idricManaged265	Prelude.Types.elemBy	1	0
+combined	__idricManaged266	Prelude.Types.elem	1	0
+combined	__idricManaged305	Prelude.Show.compare	2	0
+combined	__idricManaged326	Data.List.lookup	1	0
+combined	__idricManaged328	Data.List.isSuffixOf	1	0
+combined	__idricManaged330	Data.List.isPrefixOf	1	0
+combined	__idricManaged333	Data.List.isInfixOf	1	0
+combined	__idricManaged334	Data.List.intersperse	2	0
+combined	__idricManaged338	Decidable.Equality.decEq	1	0
+combined	__idricManaged344	Reader.case block in read_library_records	5	0
+combined	__idricManaged345	Reader.{case block in read_library_records (12705):0}	16	0
+combined	__idricManaged346	Reader.case block in case block in read_library_records	21	0
+combined	__idricManaged347	Reader.case block in read_library_records	7	0
+combined	__idricManaged350	Reader.{case block in read_library_records (12463):0}	1	0
+combined	__idricManaged359	Reader.case block in encode_library	3	0
+combined	__idricManaged360	Reader.case block in encode_library	3	0
+combined	__idricManaged361	Reader.case block in case block in reader_text	7	0
+combined	__idricManaged362	Reader.case block in reader_text	8	0
+combined	__idricManaged363	Reader.case block in case block in restore_selected	31	0
+combined	__idricManaged364	Reader.{case block in case block in restore_selected (8573):0}	1	0
+combined	__idricManaged365	Reader.case block in restore_selected	17	0
+combined	__idricManaged366	Reader.case block in case block in clean_selected	49	0
+combined	__idricManaged367	Reader.{case block in case block in clean_selected (8194):0}	1	0
+combined	__idricManaged368	Reader.case block in clean_selected	53	0
+combined	__idricManaged369	Reader.update_reader	415	0
+combined	__idricManaged370	Reader.{update_reader:7}	2	0
+combined	__idricManaged372	Reader.{update_reader:5}	1	0
+combined	__idricManaged373	Reader.{update_reader:4}	1	0
+combined	__idricManaged374	Reader.{update_reader:3}	1	0
+combined	__idricManaged375	Reader.{update_reader:2}	1	0
+combined	__idricManaged376	Reader.{update_reader:1}	1	0
+combined	__idricManaged377	Reader.{update_reader:0}	1	0
+combined	__idricManaged379	Reader.selected_document	1	0
+combined	__idricManaged380	Reader.{selected_document:2}	1	0
+combined	__idricManaged381	Reader.{selected_document:1}	1	0
+combined	__idricManaged382	Reader.{selected_document:0}	1	0
+combined	__idricManaged384	Reader.restore_selected	1	0
+combined	__idricManaged387	Reader.remove_setlist_at	33	0
+combined	__idricManaged388	Reader.reader_view	16	0
+combined	__idricManaged394	Reader.{read_fields:1}	2	0
+combined	__idricManaged395	Reader.{read_fields:0}	2	0
+combined	__idricManaged397	Reader.{read_field:0}	2	0
+combined	__idricManaged398	Reader.original_chart	1	0
+combined	__idricManaged399	Reader.{original_chart:1}	1	0
+combined	__idricManaged400	Reader.{original_chart:0}	1	0
+combined	__idricManaged401	Reader.modify_selected	33	0
+combined	__idricManaged402	Reader.{modify_selected:0}	3	0
+combined	__idricManaged405	Reader.{known_setlist_songs:1}	1	0
+combined	__idricManaged410	Reader.encode_song	5	0
+combined	__idricManaged411	Reader.encode_setlist	3	0
+combined	__idricManaged417	Reader.{encode_originals:0}	2	0
+combined	__idricManaged418	Reader.encode_original	3	0
+combined	__idricManaged419	Reader.encode_library	20	0
+combined	__idricManaged425	Reader.edit_setlist_at	101	0
+combined	__idricManaged426	Reader.{edit_setlist_at:0}	1	0
+combined	__idricManaged429	Reader.create_setlist	17	0
+combined	__idricManaged430	Reader.clean_selected	1	0
+combined	__idricManaged432	Reader.{available_setlist_suffix:0}	1	0
+combined	__idricManaged434	Reader.{available_setlist_name:0}	1	0
+combined	__idricManaged444	Cleanup.part_source	2	0
+combined	__idricManaged445	Cleanup.kept_source	1	0
+combined	__idricManaged453	Chart.case block in case block in cached_token	3	0
+combined	__idricManaged454	Chart.case block in replacement_text	6	0
+combined	__idricManaged455	Chart.case block in replace_key_spans	6	0
+combined	__idricManaged460	Chart.replacement_text	8	0
+combined	__idricManaged473	Chart.recognise_line	1	0
+combined	__idricManaged479	Chart.collect_token	1	0
+combined	__idricManaged481	Chart.cached_token	2	0
+combined	__idricManaged485	Chart.advance_position	3	0
+combined	__idricManaged487	Key.print_key	2	0
+combined	__idricManaged49	ManagedCore.{unused_identifier:0}	1	0
+combined	__idricManaged490	Key.parse_key	10	0
+combined	__idricManaged493	Key.interval_between_keys	4	0
+combined	__idricManaged494	Key.diatonic_note	1	0
+combined	__idricManaged495	Key.{diatonic_note:0}	1	0
+combined	__idricManaged498	Data.SortedMap.{lookup:0}	1	0
+combined	__idricManaged499	Data.SortedMap.insertFrom	1	0
+combined	__idricManaged50	ManagedCore.transition	6	0
+combined	__idricManaged509	Data.SortedMap.Dependent.treeInsert	6	0
+combined	__idricManaged510	Data.SortedMap.Dependent.lookup	2	0
+combined	__idricManaged511	Data.SortedMap.Dependent.insert	6	0
+combined	__idricManaged59	ManagedCore.request	12	0
+combined	__idricManaged60	ManagedCore.{request:25}	10	0
+combined	__idricManaged62	ManagedCore.{request:23}	2	0
+combined	__idricManaged63	ManagedCore.{request:22}	6	0
+combined	__idricManaged66	ManagedCore.{request:19}	16	0
+combined	__idricManaged68	ManagedCore.{request:17}	2	0
+combined	__idricManaged71	ManagedCore.{request:14}	6	0
+combined	__idricManaged74	ManagedCore.{request:11}	1	0
+combined	__idricManaged76	ManagedCore.{request:9}	4	0
+combined	__idricManaged79	ManagedCore.{request:6}	2	0
+combined	__idricManaged80	ManagedCore.{request:5}	6	0
+combined	__idricManaged83	ManagedCore.{request:2}	1	0
+combined	__idricManaged86	ManagedCore.position_row	9	0
+combined	__idricManaged93	ManagedCore.fields	3	0
+combined	__idricManaged94	ManagedCore.application_request	2	0
+combined	__idricManaged95	Dictionary.read_custom_position	1	0
+combined	__idricManaged96	Dictionary.position_text	1	0
+combined	__idricRecursiveGroup___idricManaged128	checked managed recursive group Music.respell_accidentals	6	0
+combined	__idricRecursiveGroup___idricManaged192	checked managed recursive group Data.String.3990:9735:linesHelp	8	0
+combined	__idricRecursiveGroup___idricManaged218	checked managed recursive group Prelude.Types.traverse	6	0
+combined	__idricRecursiveGroup___idricManaged235	checked managed recursive group Prelude.Types.foldr	2	0
+combined	__idricRecursiveGroup___idricManaged250	checked managed recursive group Prelude.Types.takeUntil	2	0
+combined	__idricRecursiveGroup___idricManaged319	checked managed recursive group Data.List.take	2	0
+combined	__idricRecursiveGroup___idricManaged320	checked managed recursive group Data.List.tails	1	0
+combined	__idricRecursiveGroup___idricManaged321	checked managed recursive group Data.List.splitAt	4	0
+combined	__idricRecursiveGroup___idricManaged322	checked managed recursive group Data.List.span	4	0
+combined	__idricRecursiveGroup___idricManaged324	checked managed recursive group Data.List.mergeReplicate	2	0
+combined	__idricRecursiveGroup___idricManaged385	checked managed recursive group Reader.replace_song	4	0
+combined	__idricRecursiveGroup___idricManaged386	checked managed recursive group Reader.replace_setlist	4	0
+combined	__idricRecursiveGroup___idricManaged439	checked managed recursive group Cleanup.source_lines	2	0
+combined	__idricRecursiveGroup___idricManaged446	checked managed recursive group Cleanup.cleanup_parts	5	0
+combined	__idricRecursiveGroup___idricManaged463	checked managed recursive group Chart.replace_spans	11	0
+combined	__idricRecursiveGroup___idricManaged464	checked managed recursive group Chart.replace_key_spans	12	0
+combined	__idricRecursiveGroup___idricManaged465	checked managed recursive group Chart.replace_chromatic_spans	15	0
+combined	__idricRecursiveGroup___idricManaged476	checked managed recursive group Chart.line_chords	4	0
+combined	__idricRecursiveGroup___idricManaged508	checked managed recursive group Data.SortedMap.Dependent.treeInsert'	44	0
+combined	__idricTailGroup___idricManaged107	checked managed recursive group Music.case block in case block in case block in read_modifiers	148	0
+combined	__idricTailGroup___idricManaged138	checked managed recursive group Music.read_accidentals	2	0
+combined	__idricTailGroup___idricManaged158	checked managed recursive group Music.normalise_groups	2	0
+combined	__idricTailGroup___idricManaged184	checked managed recursive group Data.String.with block in ltrim	6	0
+combined	__idricTailGroup___idricManaged189	checked managed recursive group Data.String.3885:9635:words'	2	0
+combined	__idricTailGroup___idricManaged199	checked managed recursive group Data.String.parseNumWithoutSign	2	0
+combined	__idricTailGroup___idricManaged236	checked managed recursive group Prelude.Types.foldl	2	0
+combined	__idricTailGroup___idricManaged247	checked managed recursive group Prelude.Types.==	5	0
+combined	__idricTailGroup___idricManaged252	checked managed recursive group Prelude.Types.List.reverseOnto	2	0
+combined	__idricTailGroup___idricManaged256	checked managed recursive group Prelude.Types.List.mapMaybeAppend	3	0
+combined	__idricTailGroup___idricManaged257	checked managed recursive group Prelude.Types.List.mapAppend	2	0
+combined	__idricTailGroup___idricManaged259	checked managed recursive group Prelude.Types.List.lengthPlus	1	0
+combined	__idricTailGroup___idricManaged262	checked managed recursive group Prelude.Types.List.filterAppend	2	0
+combined	__idricTailGroup___idricManaged269	checked managed recursive group Prelude.Types.SnocList.(<>>)	2	0
+combined	__idricTailGroup___idricManaged325	checked managed recursive group Data.List.lookupBy	4	0
+combined	__idricTailGroup___idricManaged329	checked managed recursive group Data.List.isPrefixOfBy	4	0
+combined	__idricTailGroup___idricManaged335	checked managed recursive group Data.List.find	2	0
+combined	__idricTailGroup___idricManaged336	checked managed recursive group Data.List.drop	1	0
+combined	__idricTailGroup___idricManaged351	checked managed recursive group Reader.case block in read_library_records	215	0
+combined	__idricTailGroup___idricManaged378	checked managed recursive group Reader.split_field_chars	2	0
+combined	__idricTailGroup___idricManaged391	checked managed recursive group Reader.read_number	2	0
+combined	__idricTailGroup___idricManaged437	checked managed recursive group Cleanup.widget_body	2	0
+combined	__idricTailGroup___idricManaged451	checked managed recursive group Chart.case block in case block in replace_view	26	0
+combined	__idricTailGroup___idricManaged480	checked managed recursive group Chart.chord_only_line	4	0
+combined	__idricTailGroup___idricManaged482	checked managed recursive group Chart.bracketed	9	0
+combined	__idricTailGroup___idricManaged507	checked managed recursive group Data.SortedMap.Dependent.treeLookup	15	0

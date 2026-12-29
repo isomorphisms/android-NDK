@@ -1,0 +1,59 @@
+--- a/dex/idric/src/Backend/DEX/Heap.idr
++++ b/dex/idric/src/Backend/DEX/Heap.idr
+@@ -467,6 +467,42 @@
+   constant_variables : Administrative_Normal_Form_Constant_Alternative -> List Int
+   constant_variables (Make_Administrative_Normal_Form_Constant_Alternative _ body) = variables body
+ 
++-- Experimental, lexical local use in checked ANF. Retain both sides
++-- of all conditional paths and all operands of closure and foreign calls.
++private
++used_local : Administrative_Normal_Form_Variable -> List Int
++used_local (Administrative_Normal_Form_Local_Variable v) = [v]
++used_local Administrative_Normal_Form_Erased_Variable = []
++
++mutual
++  private
++  used_by : Administrative_Normal_Form -> List Int
++  used_by (Administrative_Normal_Form_Variable_Expression _ v) = used_local v
++  used_by (Administrative_Normal_Form_Named_Function_Application _ _ _ args) = concatMap used_local args
++  used_by (Administrative_Normal_Form_Partial_Application _ _ _ args) = concatMap used_local args
++  used_by (Administrative_Normal_Form_Closure_Application _ _ f x) = used_local f ++ used_local x
++  used_by (Administrative_Normal_Form_Binding _ v rhs body) =
++    used_by rhs ++ filter (/= v) (used_by body)
++  used_by (Administrative_Normal_Form_Constructor_Value _ _ _ _ args) = concatMap used_local args
++  used_by (Administrative_Normal_Form_Primitive_Operation _ _ _ args) = concatMap used_local (toList args)
++  used_by (Administrative_Normal_Form_External_Primitive _ _ _ args) = concatMap used_local args
++  used_by (Administrative_Normal_Form_Constructor_Case _ v alts fallback) =
++    used_local v ++ concatMap alt_uses alts ++ maybe [] used_by fallback
++  used_by (Administrative_Normal_Form_Constant_Case _ v alts fallback) =
++    used_local v ++ concatMap const_uses alts ++ maybe [] used_by fallback
++  used_by (Administrative_Normal_Form_Primitive_Value _ _) = []
++  used_by (Administrative_Normal_Form_Erased_Value _) = []
++  used_by (Administrative_Normal_Form_Crash _ _) = []
++
++  private
++  alt_uses : Administrative_Normal_Form_Constructor_Alternative -> List Int
++  alt_uses (Make_Administrative_Normal_Form_Constructor_Alternative _ _ _ fields body) =
++    filter (\v => not (elem v fields)) (used_by body)
++
++  private
++  const_uses : Administrative_Normal_Form_Constant_Alternative -> List Int
++  const_uses (Make_Administrative_Normal_Form_Constant_Alternative _ body) = used_by body
++
+ private
+ number_locals : Int -> List Int -> List (Int, Register)
+ number_locals next [] = []
+@@ -641,7 +677,12 @@
+             , IntegerBranch EqualInteger (register 0) (register 1) shape_matches
+             , call InvokeStatic generated_type "__idricMatchFailure" [] object_value [] (Just destination)
+             , Mark shape_matches]) after_shape_label
+-      projected <- lower_fields source (managed_field_slots layout) fields tested
++      let required = used_by body
++      let selected_slots = filter (\pair => elem (snd pair) required)
++                            (zip (managed_field_slots layout) fields)
++      if length (managed_field_slots layout) /= length fields
++        then Left "Managed DEX constructor projection disagrees with its layout" else Right ()
++      projected <- lower_fields source (map fst selected_slots) (map snd selected_slots) tested
+       selected <- lower in_tail destination body projected
+       lower_branches in_tail destination source done rest fallback (emit [Goto done, Mark next] selected)
+ 

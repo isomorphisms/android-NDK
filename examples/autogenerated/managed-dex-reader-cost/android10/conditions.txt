@@ -1,0 +1,9 @@
+API 29 x86_64 AOSP Android 10 QSR1.210820.001 7663313. Android emulator 37.3.10, software emulation, -accel off -cores 2 -qemu -m 1536. Same guest boot verified by /proc/sys/kernel/random/boot_id. Android framework still starting at beginning of test. Elapsed times are not representative of a phone.
+A fresh app_process for pin followed by a fresh app_process for combined. Arguments in order, two repetitions of each inside a process. Raw columns in each TSV are input path, zero-based repeat, elapsed ns, change in process ART art.gc.bytes-allocated. ReaderCost compares each complete returned Java string to a UTF-8 decoded exact reference before printing. The counter is cumulative, quantized process allocation, not live or peak memory.
+CLASSPATH=/data/local/tmp/$variant.dex:/data/local/tmp/cost.dex app_process /system/bin test.ReaderCost small.in small.out chart.in chart.out large.in large.out 2
+pin.dex       reader/build/exec/chordreader-pitch.dex
+combined.dex  plan-combined/reader/build/exec/chordreader-pitch.dex
+cost.dex      dexreview/cost.dex
+small         dexreview/actual-1/restore-001
+chart         dexreview/actual-1/open-002
+large         dexreview/actual-560/restore-001

@@ -1,0 +1,39 @@
+--- a/dex/idric/src/Backend/DEX/Heap.idr
++++ b/dex/idric/src/Backend/DEX/Heap.idr
+@@ -115,16 +115,22 @@
+   [StaticGetObject destination (MkFieldReference number_type field (ReferenceValue number_type))]
+ 
+ private
++box_int : Register -> Register -> List Instruction
++
++private
+ number_literal : Register -> String -> List Instruction
+ number_literal destination "0" = number_field destination "ZERO"
+ number_literal destination "1" = number_field destination "ONE"
+ number_literal destination "10" = number_field destination "TEN"
+ number_literal destination digits =
+-  [ NewObject destination number_type
+-  , TextConstant (register 0) digits
+-  , call InvokeDirect number_type "<init>" [text_value] VoidValue
+-      [destination, register 0] Nothing
+-  ]
++  let value : Integer = cast digits
++  in if value >= -2147483648 && value <= 2147483647 && show value == digits
++       then IntegerConstant (register 0) (cast value) :: box_int destination (register 0)
++       else [ NewObject destination number_type
++            , TextConstant (register 0) digits
++            , call InvokeDirect number_type "<init>" [text_value] VoidValue
++                [destination, register 0] Nothing
++            ]
+ 
+ private
+ box_binary64 : Register -> Register -> List Instruction
+@@ -141,8 +147,6 @@
+       [register 8] (Just destination)
+   ]
+ 
+-private
+-box_int : Register -> Register -> List Instruction
+ box_int destination source =
+   [ IntToLong (register 2) source
+   , call InvokeStatic number_type "valueOf" [LongValue]
