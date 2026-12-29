@@ -1,0 +1,1050 @@
+module Replay
+
+import Data.Text
+import Data.Maybe
+import Data.Nat
+
+field : Text → Text
+field text = show (length (unpack text)) ++ ":" ++ text
+
+read_number : List Char → Number → Maybe (Number, List Char)
+read_number [] value = Nothing
+read_number (':' :: rest) value = Just (value, rest)
+read_number (character :: rest) value =
+  if character >= '0' && character <= '9'
+    then read_number rest (value × 10 + cast (ord character - ord '0'))
+    else Nothing
+
+read_field_body : Number → List Char → List Char → Maybe (Text, List Char)
+read_field_body Z rest accumulated = Just (pack (reverse accumulated), rest)
+read_field_body (S count) [] accumulated = Nothing
+read_field_body (S count) (character :: rest) accumulated =
+  read_field_body count rest (character :: accumulated)
+
+read_field : List Char → Maybe (Text, List Char)
+read_field characters = case read_number characters 0 of
+  Nothing ⇒ Nothing
+  Just (count, rest) ⇒ read_field_body count rest []
+
+public export
+read_fields : Number → List Char → Maybe (List Text, List Char)
+read_fields Z rest = Just ([], rest)
+read_fields (S count) characters = do
+  (value, rest) ← read_field characters
+  (values, ending) ← read_fields count rest
+  Just (value :: values, ending)
+
+check_field : Text → Text → Text → Bool
+check_field source expected suffix = case read_field (unpack source) of
+  Nothing ⇒ False
+  Just (value, rest) ⇒ value ≟ expected && rest ≟ unpack suffix
+
+rejected : Text → Bool
+rejected source = case read_field (unpack source) of
+  Nothing ⇒ True
+  Just _ ⇒ False
+
+adjacent : Bool
+adjacent = case read_fields 3 (unpack "1:x0:3:a:b!") of
+  Just ([first, second, third], ['!']) ⇒ first ≟ "x" && second ≟ "" && third ≟ "a:b"
+  _ ⇒ False
+
+short_last : Bool
+short_last = case read_fields 2 (unpack "1:a2:b") of
+  Nothing ⇒ True
+  Just _ ⇒ False
+
+tests : Text
+tests =
+  if not (check_field "0:" "" "") then "empty"
+  else if not (check_field "0:x" "" "x") then "zero and suffix"
+  else if not (check_field ":x" "" "x") then "empty count"
+  else if not (check_field "003:abc2:xy" "abc" "2:xy") then "leading zeros"
+  else if not (check_field "3:abc" "abc" "") then "exact"
+  else if not (check_field "4:a:\nb!" "a:\nb" "!") then "punctuation"
+  else if not (check_field "2:é中!" "é中" "!") then "Unicode"
+  else if not (check_field (field "𝄞é" ++ "2:xy") "𝄞é" "2:xy") then "Unicode round trip"
+  else if not (rejected "" && rejected "12" && rejected "x:y" && rejected "-1:z") then "bad prefix"
+  else if not (rejected "1:" && rejected "4:abc" && rejected "999999:x") then "truncated"
+  else if not adjacent then "adjacent fields"
+  else if not short_last then "short last field"
+  else "ok"
+
+consume_fields : Number → List Char → Text
+consume_fields Z [] = "1"
+consume_fields Z _ = "0"
+consume_fields (S count) characters = case read_field characters of
+  Nothing ⇒ "0"
+  Just (_, rest) ⇒ consume_fields count rest
+
+run_probe : List Char → Text
+run_probe ['!'] = tests
+run_probe ('*' :: characters) = case read_number characters 0 of
+  Nothing ⇒ "0"
+  Just (count, rest) ⇒ consume_fields count rest
+run_probe characters = case read_field characters of
+  Nothing ⇒ "0"
+  Just (value, rest) ⇒ "1" ++ field value ++ pack rest
+
+export
+%export "dex:probe"
+probe : Text → Text
+probe source = run_probe (unpack source)
+
+apply_once : (Int32 → Int32) → Int32 → Int32
+apply_once operation state = operation state
+
+z_extra0 : Int32 → Int32 → Int32
+z_extra0 captured value = captured + value × 2
+
+%export "dex:other_0"
+z_command0 : Int32 → Int32 → Int32
+z_command0 captured value = apply_once (z_extra0 captured) value
+
+z_extra1 : Int32 → Int32 → Int32
+z_extra1 captured value = captured + value × 3
+
+%export "dex:other_1"
+z_command1 : Int32 → Int32 → Int32
+z_command1 captured value = apply_once (z_extra1 captured) value
+
+z_extra2 : Int32 → Int32 → Int32
+z_extra2 captured value = captured + value × 4
+
+%export "dex:other_2"
+z_command2 : Int32 → Int32 → Int32
+z_command2 captured value = apply_once (z_extra2 captured) value
+
+z_extra3 : Int32 → Int32 → Int32
+z_extra3 captured value = captured + value × 5
+
+%export "dex:other_3"
+z_command3 : Int32 → Int32 → Int32
+z_command3 captured value = apply_once (z_extra3 captured) value
+
+z_extra4 : Int32 → Int32 → Int32
+z_extra4 captured value = captured + value × 6
+
+%export "dex:other_4"
+z_command4 : Int32 → Int32 → Int32
+z_command4 captured value = apply_once (z_extra4 captured) value
+
+z_extra5 : Int32 → Int32 → Int32
+z_extra5 captured value = captured + value × 7
+
+%export "dex:other_5"
+z_command5 : Int32 → Int32 → Int32
+z_command5 captured value = apply_once (z_extra5 captured) value
+
+z_extra6 : Int32 → Int32 → Int32
+z_extra6 captured value = captured + value × 8
+
+%export "dex:other_6"
+z_command6 : Int32 → Int32 → Int32
+z_command6 captured value = apply_once (z_extra6 captured) value
+
+z_extra7 : Int32 → Int32 → Int32
+z_extra7 captured value = captured + value × 9
+
+%export "dex:other_7"
+z_command7 : Int32 → Int32 → Int32
+z_command7 captured value = apply_once (z_extra7 captured) value
+
+z_extra8 : Int32 → Int32 → Int32
+z_extra8 captured value = captured + value × 10
+
+%export "dex:other_8"
+z_command8 : Int32 → Int32 → Int32
+z_command8 captured value = apply_once (z_extra8 captured) value
+
+z_extra9 : Int32 → Int32 → Int32
+z_extra9 captured value = captured + value × 11
+
+%export "dex:other_9"
+z_command9 : Int32 → Int32 → Int32
+z_command9 captured value = apply_once (z_extra9 captured) value
+
+z_extra10 : Int32 → Int32 → Int32
+z_extra10 captured value = captured + value × 12
+
+%export "dex:other_10"
+z_command10 : Int32 → Int32 → Int32
+z_command10 captured value = apply_once (z_extra10 captured) value
+
+z_extra11 : Int32 → Int32 → Int32
+z_extra11 captured value = captured + value × 13
+
+%export "dex:other_11"
+z_command11 : Int32 → Int32 → Int32
+z_command11 captured value = apply_once (z_extra11 captured) value
+
+z_extra12 : Int32 → Int32 → Int32
+z_extra12 captured value = captured + value × 14
+
+%export "dex:other_12"
+z_command12 : Int32 → Int32 → Int32
+z_command12 captured value = apply_once (z_extra12 captured) value
+
+z_extra13 : Int32 → Int32 → Int32
+z_extra13 captured value = captured + value × 15
+
+%export "dex:other_13"
+z_command13 : Int32 → Int32 → Int32
+z_command13 captured value = apply_once (z_extra13 captured) value
+
+z_extra14 : Int32 → Int32 → Int32
+z_extra14 captured value = captured + value × 16
+
+%export "dex:other_14"
+z_command14 : Int32 → Int32 → Int32
+z_command14 captured value = apply_once (z_extra14 captured) value
+
+z_extra15 : Int32 → Int32 → Int32
+z_extra15 captured value = captured + value × 17
+
+%export "dex:other_15"
+z_command15 : Int32 → Int32 → Int32
+z_command15 captured value = apply_once (z_extra15 captured) value
+
+z_extra16 : Int32 → Int32 → Int32
+z_extra16 captured value = captured + value × 18
+
+%export "dex:other_16"
+z_command16 : Int32 → Int32 → Int32
+z_command16 captured value = apply_once (z_extra16 captured) value
+
+z_extra17 : Int32 → Int32 → Int32
+z_extra17 captured value = captured + value × 19
+
+%export "dex:other_17"
+z_command17 : Int32 → Int32 → Int32
+z_command17 captured value = apply_once (z_extra17 captured) value
+
+z_extra18 : Int32 → Int32 → Int32
+z_extra18 captured value = captured + value × 20
+
+%export "dex:other_18"
+z_command18 : Int32 → Int32 → Int32
+z_command18 captured value = apply_once (z_extra18 captured) value
+
+z_extra19 : Int32 → Int32 → Int32
+z_extra19 captured value = captured + value × 21
+
+%export "dex:other_19"
+z_command19 : Int32 → Int32 → Int32
+z_command19 captured value = apply_once (z_extra19 captured) value
+
+z_extra20 : Int32 → Int32 → Int32
+z_extra20 captured value = captured + value × 22
+
+%export "dex:other_20"
+z_command20 : Int32 → Int32 → Int32
+z_command20 captured value = apply_once (z_extra20 captured) value
+
+z_extra21 : Int32 → Int32 → Int32
+z_extra21 captured value = captured + value × 23
+
+%export "dex:other_21"
+z_command21 : Int32 → Int32 → Int32
+z_command21 captured value = apply_once (z_extra21 captured) value
+
+z_extra22 : Int32 → Int32 → Int32
+z_extra22 captured value = captured + value × 24
+
+%export "dex:other_22"
+z_command22 : Int32 → Int32 → Int32
+z_command22 captured value = apply_once (z_extra22 captured) value
+
+z_extra23 : Int32 → Int32 → Int32
+z_extra23 captured value = captured + value × 25
+
+%export "dex:other_23"
+z_command23 : Int32 → Int32 → Int32
+z_command23 captured value = apply_once (z_extra23 captured) value
+
+z_extra24 : Int32 → Int32 → Int32
+z_extra24 captured value = captured + value × 26
+
+%export "dex:other_24"
+z_command24 : Int32 → Int32 → Int32
+z_command24 captured value = apply_once (z_extra24 captured) value
+
+z_extra25 : Int32 → Int32 → Int32
+z_extra25 captured value = captured + value × 27
+
+%export "dex:other_25"
+z_command25 : Int32 → Int32 → Int32
+z_command25 captured value = apply_once (z_extra25 captured) value
+
+z_extra26 : Int32 → Int32 → Int32
+z_extra26 captured value = captured + value × 28
+
+%export "dex:other_26"
+z_command26 : Int32 → Int32 → Int32
+z_command26 captured value = apply_once (z_extra26 captured) value
+
+z_extra27 : Int32 → Int32 → Int32
+z_extra27 captured value = captured + value × 29
+
+%export "dex:other_27"
+z_command27 : Int32 → Int32 → Int32
+z_command27 captured value = apply_once (z_extra27 captured) value
+
+z_extra28 : Int32 → Int32 → Int32
+z_extra28 captured value = captured + value × 30
+
+%export "dex:other_28"
+z_command28 : Int32 → Int32 → Int32
+z_command28 captured value = apply_once (z_extra28 captured) value
+
+z_extra29 : Int32 → Int32 → Int32
+z_extra29 captured value = captured + value × 31
+
+%export "dex:other_29"
+z_command29 : Int32 → Int32 → Int32
+z_command29 captured value = apply_once (z_extra29 captured) value
+
+z_extra30 : Int32 → Int32 → Int32
+z_extra30 captured value = captured + value × 32
+
+%export "dex:other_30"
+z_command30 : Int32 → Int32 → Int32
+z_command30 captured value = apply_once (z_extra30 captured) value
+
+z_extra31 : Int32 → Int32 → Int32
+z_extra31 captured value = captured + value × 33
+
+%export "dex:other_31"
+z_command31 : Int32 → Int32 → Int32
+z_command31 captured value = apply_once (z_extra31 captured) value
+
+z_extra32 : Int32 → Int32 → Int32
+z_extra32 captured value = captured + value × 34
+
+%export "dex:other_32"
+z_command32 : Int32 → Int32 → Int32
+z_command32 captured value = apply_once (z_extra32 captured) value
+
+z_extra33 : Int32 → Int32 → Int32
+z_extra33 captured value = captured + value × 35
+
+%export "dex:other_33"
+z_command33 : Int32 → Int32 → Int32
+z_command33 captured value = apply_once (z_extra33 captured) value
+
+z_extra34 : Int32 → Int32 → Int32
+z_extra34 captured value = captured + value × 36
+
+%export "dex:other_34"
+z_command34 : Int32 → Int32 → Int32
+z_command34 captured value = apply_once (z_extra34 captured) value
+
+z_extra35 : Int32 → Int32 → Int32
+z_extra35 captured value = captured + value × 37
+
+%export "dex:other_35"
+z_command35 : Int32 → Int32 → Int32
+z_command35 captured value = apply_once (z_extra35 captured) value
+
+z_extra36 : Int32 → Int32 → Int32
+z_extra36 captured value = captured + value × 38
+
+%export "dex:other_36"
+z_command36 : Int32 → Int32 → Int32
+z_command36 captured value = apply_once (z_extra36 captured) value
+
+z_extra37 : Int32 → Int32 → Int32
+z_extra37 captured value = captured + value × 39
+
+%export "dex:other_37"
+z_command37 : Int32 → Int32 → Int32
+z_command37 captured value = apply_once (z_extra37 captured) value
+
+z_extra38 : Int32 → Int32 → Int32
+z_extra38 captured value = captured + value × 40
+
+%export "dex:other_38"
+z_command38 : Int32 → Int32 → Int32
+z_command38 captured value = apply_once (z_extra38 captured) value
+
+z_extra39 : Int32 → Int32 → Int32
+z_extra39 captured value = captured + value × 41
+
+%export "dex:other_39"
+z_command39 : Int32 → Int32 → Int32
+z_command39 captured value = apply_once (z_extra39 captured) value
+
+z_extra40 : Int32 → Int32 → Int32
+z_extra40 captured value = captured + value × 42
+
+%export "dex:other_40"
+z_command40 : Int32 → Int32 → Int32
+z_command40 captured value = apply_once (z_extra40 captured) value
+
+z_extra41 : Int32 → Int32 → Int32
+z_extra41 captured value = captured + value × 43
+
+%export "dex:other_41"
+z_command41 : Int32 → Int32 → Int32
+z_command41 captured value = apply_once (z_extra41 captured) value
+
+z_extra42 : Int32 → Int32 → Int32
+z_extra42 captured value = captured + value × 44
+
+%export "dex:other_42"
+z_command42 : Int32 → Int32 → Int32
+z_command42 captured value = apply_once (z_extra42 captured) value
+
+z_extra43 : Int32 → Int32 → Int32
+z_extra43 captured value = captured + value × 45
+
+%export "dex:other_43"
+z_command43 : Int32 → Int32 → Int32
+z_command43 captured value = apply_once (z_extra43 captured) value
+
+z_extra44 : Int32 → Int32 → Int32
+z_extra44 captured value = captured + value × 46
+
+%export "dex:other_44"
+z_command44 : Int32 → Int32 → Int32
+z_command44 captured value = apply_once (z_extra44 captured) value
+
+z_extra45 : Int32 → Int32 → Int32
+z_extra45 captured value = captured + value × 47
+
+%export "dex:other_45"
+z_command45 : Int32 → Int32 → Int32
+z_command45 captured value = apply_once (z_extra45 captured) value
+
+z_extra46 : Int32 → Int32 → Int32
+z_extra46 captured value = captured + value × 48
+
+%export "dex:other_46"
+z_command46 : Int32 → Int32 → Int32
+z_command46 captured value = apply_once (z_extra46 captured) value
+
+z_extra47 : Int32 → Int32 → Int32
+z_extra47 captured value = captured + value × 49
+
+%export "dex:other_47"
+z_command47 : Int32 → Int32 → Int32
+z_command47 captured value = apply_once (z_extra47 captured) value
+
+z_extra48 : Int32 → Int32 → Int32
+z_extra48 captured value = captured + value × 50
+
+%export "dex:other_48"
+z_command48 : Int32 → Int32 → Int32
+z_command48 captured value = apply_once (z_extra48 captured) value
+
+z_extra49 : Int32 → Int32 → Int32
+z_extra49 captured value = captured + value × 51
+
+%export "dex:other_49"
+z_command49 : Int32 → Int32 → Int32
+z_command49 captured value = apply_once (z_extra49 captured) value
+
+z_extra50 : Int32 → Int32 → Int32
+z_extra50 captured value = captured + value × 52
+
+%export "dex:other_50"
+z_command50 : Int32 → Int32 → Int32
+z_command50 captured value = apply_once (z_extra50 captured) value
+
+z_extra51 : Int32 → Int32 → Int32
+z_extra51 captured value = captured + value × 53
+
+%export "dex:other_51"
+z_command51 : Int32 → Int32 → Int32
+z_command51 captured value = apply_once (z_extra51 captured) value
+
+z_extra52 : Int32 → Int32 → Int32
+z_extra52 captured value = captured + value × 54
+
+%export "dex:other_52"
+z_command52 : Int32 → Int32 → Int32
+z_command52 captured value = apply_once (z_extra52 captured) value
+
+z_extra53 : Int32 → Int32 → Int32
+z_extra53 captured value = captured + value × 55
+
+%export "dex:other_53"
+z_command53 : Int32 → Int32 → Int32
+z_command53 captured value = apply_once (z_extra53 captured) value
+
+z_extra54 : Int32 → Int32 → Int32
+z_extra54 captured value = captured + value × 56
+
+%export "dex:other_54"
+z_command54 : Int32 → Int32 → Int32
+z_command54 captured value = apply_once (z_extra54 captured) value
+
+z_extra55 : Int32 → Int32 → Int32
+z_extra55 captured value = captured + value × 57
+
+%export "dex:other_55"
+z_command55 : Int32 → Int32 → Int32
+z_command55 captured value = apply_once (z_extra55 captured) value
+
+z_extra56 : Int32 → Int32 → Int32
+z_extra56 captured value = captured + value × 58
+
+%export "dex:other_56"
+z_command56 : Int32 → Int32 → Int32
+z_command56 captured value = apply_once (z_extra56 captured) value
+
+z_extra57 : Int32 → Int32 → Int32
+z_extra57 captured value = captured + value × 59
+
+%export "dex:other_57"
+z_command57 : Int32 → Int32 → Int32
+z_command57 captured value = apply_once (z_extra57 captured) value
+
+z_extra58 : Int32 → Int32 → Int32
+z_extra58 captured value = captured + value × 60
+
+%export "dex:other_58"
+z_command58 : Int32 → Int32 → Int32
+z_command58 captured value = apply_once (z_extra58 captured) value
+
+z_extra59 : Int32 → Int32 → Int32
+z_extra59 captured value = captured + value × 61
+
+%export "dex:other_59"
+z_command59 : Int32 → Int32 → Int32
+z_command59 captured value = apply_once (z_extra59 captured) value
+
+z_extra60 : Int32 → Int32 → Int32
+z_extra60 captured value = captured + value × 62
+
+%export "dex:other_60"
+z_command60 : Int32 → Int32 → Int32
+z_command60 captured value = apply_once (z_extra60 captured) value
+
+z_extra61 : Int32 → Int32 → Int32
+z_extra61 captured value = captured + value × 63
+
+%export "dex:other_61"
+z_command61 : Int32 → Int32 → Int32
+z_command61 captured value = apply_once (z_extra61 captured) value
+
+z_extra62 : Int32 → Int32 → Int32
+z_extra62 captured value = captured + value × 64
+
+%export "dex:other_62"
+z_command62 : Int32 → Int32 → Int32
+z_command62 captured value = apply_once (z_extra62 captured) value
+
+z_extra63 : Int32 → Int32 → Int32
+z_extra63 captured value = captured + value × 65
+
+%export "dex:other_63"
+z_command63 : Int32 → Int32 → Int32
+z_command63 captured value = apply_once (z_extra63 captured) value
+
+z_extra64 : Int32 → Int32 → Int32
+z_extra64 captured value = captured + value × 66
+
+%export "dex:other_64"
+z_command64 : Int32 → Int32 → Int32
+z_command64 captured value = apply_once (z_extra64 captured) value
+
+z_extra65 : Int32 → Int32 → Int32
+z_extra65 captured value = captured + value × 67
+
+%export "dex:other_65"
+z_command65 : Int32 → Int32 → Int32
+z_command65 captured value = apply_once (z_extra65 captured) value
+
+z_extra66 : Int32 → Int32 → Int32
+z_extra66 captured value = captured + value × 68
+
+%export "dex:other_66"
+z_command66 : Int32 → Int32 → Int32
+z_command66 captured value = apply_once (z_extra66 captured) value
+
+z_extra67 : Int32 → Int32 → Int32
+z_extra67 captured value = captured + value × 69
+
+%export "dex:other_67"
+z_command67 : Int32 → Int32 → Int32
+z_command67 captured value = apply_once (z_extra67 captured) value
+
+z_extra68 : Int32 → Int32 → Int32
+z_extra68 captured value = captured + value × 70
+
+%export "dex:other_68"
+z_command68 : Int32 → Int32 → Int32
+z_command68 captured value = apply_once (z_extra68 captured) value
+
+z_extra69 : Int32 → Int32 → Int32
+z_extra69 captured value = captured + value × 71
+
+%export "dex:other_69"
+z_command69 : Int32 → Int32 → Int32
+z_command69 captured value = apply_once (z_extra69 captured) value
+
+z_extra70 : Int32 → Int32 → Int32
+z_extra70 captured value = captured + value × 72
+
+%export "dex:other_70"
+z_command70 : Int32 → Int32 → Int32
+z_command70 captured value = apply_once (z_extra70 captured) value
+
+z_extra71 : Int32 → Int32 → Int32
+z_extra71 captured value = captured + value × 73
+
+%export "dex:other_71"
+z_command71 : Int32 → Int32 → Int32
+z_command71 captured value = apply_once (z_extra71 captured) value
+
+z_extra72 : Int32 → Int32 → Int32
+z_extra72 captured value = captured + value × 74
+
+%export "dex:other_72"
+z_command72 : Int32 → Int32 → Int32
+z_command72 captured value = apply_once (z_extra72 captured) value
+
+z_extra73 : Int32 → Int32 → Int32
+z_extra73 captured value = captured + value × 75
+
+%export "dex:other_73"
+z_command73 : Int32 → Int32 → Int32
+z_command73 captured value = apply_once (z_extra73 captured) value
+
+z_extra74 : Int32 → Int32 → Int32
+z_extra74 captured value = captured + value × 76
+
+%export "dex:other_74"
+z_command74 : Int32 → Int32 → Int32
+z_command74 captured value = apply_once (z_extra74 captured) value
+
+z_extra75 : Int32 → Int32 → Int32
+z_extra75 captured value = captured + value × 77
+
+%export "dex:other_75"
+z_command75 : Int32 → Int32 → Int32
+z_command75 captured value = apply_once (z_extra75 captured) value
+
+z_extra76 : Int32 → Int32 → Int32
+z_extra76 captured value = captured + value × 78
+
+%export "dex:other_76"
+z_command76 : Int32 → Int32 → Int32
+z_command76 captured value = apply_once (z_extra76 captured) value
+
+z_extra77 : Int32 → Int32 → Int32
+z_extra77 captured value = captured + value × 79
+
+%export "dex:other_77"
+z_command77 : Int32 → Int32 → Int32
+z_command77 captured value = apply_once (z_extra77 captured) value
+
+z_extra78 : Int32 → Int32 → Int32
+z_extra78 captured value = captured + value × 80
+
+%export "dex:other_78"
+z_command78 : Int32 → Int32 → Int32
+z_command78 captured value = apply_once (z_extra78 captured) value
+
+z_extra79 : Int32 → Int32 → Int32
+z_extra79 captured value = captured + value × 81
+
+%export "dex:other_79"
+z_command79 : Int32 → Int32 → Int32
+z_command79 captured value = apply_once (z_extra79 captured) value
+
+z_extra80 : Int32 → Int32 → Int32
+z_extra80 captured value = captured + value × 82
+
+%export "dex:other_80"
+z_command80 : Int32 → Int32 → Int32
+z_command80 captured value = apply_once (z_extra80 captured) value
+
+z_extra81 : Int32 → Int32 → Int32
+z_extra81 captured value = captured + value × 83
+
+%export "dex:other_81"
+z_command81 : Int32 → Int32 → Int32
+z_command81 captured value = apply_once (z_extra81 captured) value
+
+z_extra82 : Int32 → Int32 → Int32
+z_extra82 captured value = captured + value × 84
+
+%export "dex:other_82"
+z_command82 : Int32 → Int32 → Int32
+z_command82 captured value = apply_once (z_extra82 captured) value
+
+z_extra83 : Int32 → Int32 → Int32
+z_extra83 captured value = captured + value × 85
+
+%export "dex:other_83"
+z_command83 : Int32 → Int32 → Int32
+z_command83 captured value = apply_once (z_extra83 captured) value
+
+z_extra84 : Int32 → Int32 → Int32
+z_extra84 captured value = captured + value × 86
+
+%export "dex:other_84"
+z_command84 : Int32 → Int32 → Int32
+z_command84 captured value = apply_once (z_extra84 captured) value
+
+z_extra85 : Int32 → Int32 → Int32
+z_extra85 captured value = captured + value × 87
+
+%export "dex:other_85"
+z_command85 : Int32 → Int32 → Int32
+z_command85 captured value = apply_once (z_extra85 captured) value
+
+z_extra86 : Int32 → Int32 → Int32
+z_extra86 captured value = captured + value × 88
+
+%export "dex:other_86"
+z_command86 : Int32 → Int32 → Int32
+z_command86 captured value = apply_once (z_extra86 captured) value
+
+z_extra87 : Int32 → Int32 → Int32
+z_extra87 captured value = captured + value × 89
+
+%export "dex:other_87"
+z_command87 : Int32 → Int32 → Int32
+z_command87 captured value = apply_once (z_extra87 captured) value
+
+z_extra88 : Int32 → Int32 → Int32
+z_extra88 captured value = captured + value × 90
+
+%export "dex:other_88"
+z_command88 : Int32 → Int32 → Int32
+z_command88 captured value = apply_once (z_extra88 captured) value
+
+z_extra89 : Int32 → Int32 → Int32
+z_extra89 captured value = captured + value × 91
+
+%export "dex:other_89"
+z_command89 : Int32 → Int32 → Int32
+z_command89 captured value = apply_once (z_extra89 captured) value
+
+z_extra90 : Int32 → Int32 → Int32
+z_extra90 captured value = captured + value × 92
+
+%export "dex:other_90"
+z_command90 : Int32 → Int32 → Int32
+z_command90 captured value = apply_once (z_extra90 captured) value
+
+z_extra91 : Int32 → Int32 → Int32
+z_extra91 captured value = captured + value × 93
+
+%export "dex:other_91"
+z_command91 : Int32 → Int32 → Int32
+z_command91 captured value = apply_once (z_extra91 captured) value
+
+z_extra92 : Int32 → Int32 → Int32
+z_extra92 captured value = captured + value × 94
+
+%export "dex:other_92"
+z_command92 : Int32 → Int32 → Int32
+z_command92 captured value = apply_once (z_extra92 captured) value
+
+z_extra93 : Int32 → Int32 → Int32
+z_extra93 captured value = captured + value × 95
+
+%export "dex:other_93"
+z_command93 : Int32 → Int32 → Int32
+z_command93 captured value = apply_once (z_extra93 captured) value
+
+z_extra94 : Int32 → Int32 → Int32
+z_extra94 captured value = captured + value × 96
+
+%export "dex:other_94"
+z_command94 : Int32 → Int32 → Int32
+z_command94 captured value = apply_once (z_extra94 captured) value
+
+z_extra95 : Int32 → Int32 → Int32
+z_extra95 captured value = captured + value × 97
+
+%export "dex:other_95"
+z_command95 : Int32 → Int32 → Int32
+z_command95 captured value = apply_once (z_extra95 captured) value
+
+z_extra96 : Int32 → Int32 → Int32
+z_extra96 captured value = captured + value × 98
+
+%export "dex:other_96"
+z_command96 : Int32 → Int32 → Int32
+z_command96 captured value = apply_once (z_extra96 captured) value
+
+z_extra97 : Int32 → Int32 → Int32
+z_extra97 captured value = captured + value × 99
+
+%export "dex:other_97"
+z_command97 : Int32 → Int32 → Int32
+z_command97 captured value = apply_once (z_extra97 captured) value
+
+z_extra98 : Int32 → Int32 → Int32
+z_extra98 captured value = captured + value × 100
+
+%export "dex:other_98"
+z_command98 : Int32 → Int32 → Int32
+z_command98 captured value = apply_once (z_extra98 captured) value
+
+z_extra99 : Int32 → Int32 → Int32
+z_extra99 captured value = captured + value × 101
+
+%export "dex:other_99"
+z_command99 : Int32 → Int32 → Int32
+z_command99 captured value = apply_once (z_extra99 captured) value
+
+z_extra100 : Int32 → Int32 → Int32
+z_extra100 captured value = captured + value × 102
+
+%export "dex:other_100"
+z_command100 : Int32 → Int32 → Int32
+z_command100 captured value = apply_once (z_extra100 captured) value
+
+z_extra101 : Int32 → Int32 → Int32
+z_extra101 captured value = captured + value × 103
+
+%export "dex:other_101"
+z_command101 : Int32 → Int32 → Int32
+z_command101 captured value = apply_once (z_extra101 captured) value
+
+z_extra102 : Int32 → Int32 → Int32
+z_extra102 captured value = captured + value × 104
+
+%export "dex:other_102"
+z_command102 : Int32 → Int32 → Int32
+z_command102 captured value = apply_once (z_extra102 captured) value
+
+z_extra103 : Int32 → Int32 → Int32
+z_extra103 captured value = captured + value × 105
+
+%export "dex:other_103"
+z_command103 : Int32 → Int32 → Int32
+z_command103 captured value = apply_once (z_extra103 captured) value
+
+z_extra104 : Int32 → Int32 → Int32
+z_extra104 captured value = captured + value × 106
+
+%export "dex:other_104"
+z_command104 : Int32 → Int32 → Int32
+z_command104 captured value = apply_once (z_extra104 captured) value
+
+z_extra105 : Int32 → Int32 → Int32
+z_extra105 captured value = captured + value × 107
+
+%export "dex:other_105"
+z_command105 : Int32 → Int32 → Int32
+z_command105 captured value = apply_once (z_extra105 captured) value
+
+z_extra106 : Int32 → Int32 → Int32
+z_extra106 captured value = captured + value × 108
+
+%export "dex:other_106"
+z_command106 : Int32 → Int32 → Int32
+z_command106 captured value = apply_once (z_extra106 captured) value
+
+z_extra107 : Int32 → Int32 → Int32
+z_extra107 captured value = captured + value × 109
+
+%export "dex:other_107"
+z_command107 : Int32 → Int32 → Int32
+z_command107 captured value = apply_once (z_extra107 captured) value
+
+z_extra108 : Int32 → Int32 → Int32
+z_extra108 captured value = captured + value × 110
+
+%export "dex:other_108"
+z_command108 : Int32 → Int32 → Int32
+z_command108 captured value = apply_once (z_extra108 captured) value
+
+z_extra109 : Int32 → Int32 → Int32
+z_extra109 captured value = captured + value × 111
+
+%export "dex:other_109"
+z_command109 : Int32 → Int32 → Int32
+z_command109 captured value = apply_once (z_extra109 captured) value
+
+z_extra110 : Int32 → Int32 → Int32
+z_extra110 captured value = captured + value × 112
+
+%export "dex:other_110"
+z_command110 : Int32 → Int32 → Int32
+z_command110 captured value = apply_once (z_extra110 captured) value
+
+z_extra111 : Int32 → Int32 → Int32
+z_extra111 captured value = captured + value × 113
+
+%export "dex:other_111"
+z_command111 : Int32 → Int32 → Int32
+z_command111 captured value = apply_once (z_extra111 captured) value
+
+z_extra112 : Int32 → Int32 → Int32
+z_extra112 captured value = captured + value × 114
+
+%export "dex:other_112"
+z_command112 : Int32 → Int32 → Int32
+z_command112 captured value = apply_once (z_extra112 captured) value
+
+z_extra113 : Int32 → Int32 → Int32
+z_extra113 captured value = captured + value × 115
+
+%export "dex:other_113"
+z_command113 : Int32 → Int32 → Int32
+z_command113 captured value = apply_once (z_extra113 captured) value
+
+z_extra114 : Int32 → Int32 → Int32
+z_extra114 captured value = captured + value × 116
+
+%export "dex:other_114"
+z_command114 : Int32 → Int32 → Int32
+z_command114 captured value = apply_once (z_extra114 captured) value
+
+z_extra115 : Int32 → Int32 → Int32
+z_extra115 captured value = captured + value × 117
+
+%export "dex:other_115"
+z_command115 : Int32 → Int32 → Int32
+z_command115 captured value = apply_once (z_extra115 captured) value
+
+z_extra116 : Int32 → Int32 → Int32
+z_extra116 captured value = captured + value × 118
+
+%export "dex:other_116"
+z_command116 : Int32 → Int32 → Int32
+z_command116 captured value = apply_once (z_extra116 captured) value
+
+z_extra117 : Int32 → Int32 → Int32
+z_extra117 captured value = captured + value × 119
+
+%export "dex:other_117"
+z_command117 : Int32 → Int32 → Int32
+z_command117 captured value = apply_once (z_extra117 captured) value
+
+z_extra118 : Int32 → Int32 → Int32
+z_extra118 captured value = captured + value × 120
+
+%export "dex:other_118"
+z_command118 : Int32 → Int32 → Int32
+z_command118 captured value = apply_once (z_extra118 captured) value
+
+z_extra119 : Int32 → Int32 → Int32
+z_extra119 captured value = captured + value × 121
+
+%export "dex:other_119"
+z_command119 : Int32 → Int32 → Int32
+z_command119 captured value = apply_once (z_extra119 captured) value
+
+z_extra120 : Int32 → Int32 → Int32
+z_extra120 captured value = captured + value × 122
+
+%export "dex:other_120"
+z_command120 : Int32 → Int32 → Int32
+z_command120 captured value = apply_once (z_extra120 captured) value
+
+z_extra121 : Int32 → Int32 → Int32
+z_extra121 captured value = captured + value × 123
+
+%export "dex:other_121"
+z_command121 : Int32 → Int32 → Int32
+z_command121 captured value = apply_once (z_extra121 captured) value
+
+z_extra122 : Int32 → Int32 → Int32
+z_extra122 captured value = captured + value × 124
+
+%export "dex:other_122"
+z_command122 : Int32 → Int32 → Int32
+z_command122 captured value = apply_once (z_extra122 captured) value
+
+z_extra123 : Int32 → Int32 → Int32
+z_extra123 captured value = captured + value × 125
+
+%export "dex:other_123"
+z_command123 : Int32 → Int32 → Int32
+z_command123 captured value = apply_once (z_extra123 captured) value
+
+z_extra124 : Int32 → Int32 → Int32
+z_extra124 captured value = captured + value × 126
+
+%export "dex:other_124"
+z_command124 : Int32 → Int32 → Int32
+z_command124 captured value = apply_once (z_extra124 captured) value
+
+z_extra125 : Int32 → Int32 → Int32
+z_extra125 captured value = captured + value × 127
+
+%export "dex:other_125"
+z_command125 : Int32 → Int32 → Int32
+z_command125 captured value = apply_once (z_extra125 captured) value
+
+z_extra126 : Int32 → Int32 → Int32
+z_extra126 captured value = captured + value × 128
+
+%export "dex:other_126"
+z_command126 : Int32 → Int32 → Int32
+z_command126 captured value = apply_once (z_extra126 captured) value
+
+z_extra127 : Int32 → Int32 → Int32
+z_extra127 captured value = captured + value × 129
+
+%export "dex:other_127"
+z_command127 : Int32 → Int32 → Int32
+z_command127 captured value = apply_once (z_extra127 captured) value
+
+z_extra128 : Int32 → Int32 → Int32
+z_extra128 captured value = captured + value × 130
+
+%export "dex:other_128"
+z_command128 : Int32 → Int32 → Int32
+z_command128 captured value = apply_once (z_extra128 captured) value
+
+z_extra129 : Int32 → Int32 → Int32
+z_extra129 captured value = captured + value × 131
+
+%export "dex:other_129"
+z_command129 : Int32 → Int32 → Int32
+z_command129 captured value = apply_once (z_extra129 captured) value
+
+z_extra130 : Int32 → Int32 → Int32
+z_extra130 captured value = captured + value × 132
+
+%export "dex:other_130"
+z_command130 : Int32 → Int32 → Int32
+z_command130 captured value = apply_once (z_extra130 captured) value
+
+z_extra131 : Int32 → Int32 → Int32
+z_extra131 captured value = captured + value × 133
+
+%export "dex:other_131"
+z_command131 : Int32 → Int32 → Int32
+z_command131 captured value = apply_once (z_extra131 captured) value
+
+z_extra132 : Int32 → Int32 → Int32
+z_extra132 captured value = captured + value × 134
+
+%export "dex:other_132"
+z_command132 : Int32 → Int32 → Int32
+z_command132 captured value = apply_once (z_extra132 captured) value
+
+z_extra133 : Int32 → Int32 → Int32
+z_extra133 captured value = captured + value × 135
+
+%export "dex:other_133"
+z_command133 : Int32 → Int32 → Int32
+z_command133 captured value = apply_once (z_extra133 captured) value
+
+z_extra134 : Int32 → Int32 → Int32
+z_extra134 captured value = captured + value × 136
+
+%export "dex:other_134"
+z_command134 : Int32 → Int32 → Int32
+z_command134 captured value = apply_once (z_extra134 captured) value
+
+z_extra135 : Int32 → Int32 → Int32
+z_extra135 captured value = captured + value × 137
+
+%export "dex:other_135"
+z_command135 : Int32 → Int32 → Int32
+z_command135 captured value = apply_once (z_extra135 captured) value
+
+main : IO ()
+main = pure ()

@@ -1,0 +1,101 @@
+module Replay
+
+import Data.Text
+import Data.Maybe
+import Data.Nat
+
+field : Text → Text
+field text = show (length (unpack text)) ++ ":" ++ text
+
+read_number : List Char → Number → Maybe (Number, List Char)
+read_number [] value = Nothing
+read_number (':' :: rest) value = Just (value, rest)
+read_number (character :: rest) value =
+  if character >= '0' && character <= '9'
+    then read_number rest (value × 10 + cast (ord character - ord '0'))
+    else Nothing
+
+split_field_chars : Number → List Char → Maybe (List Char, List Char)
+split_field_chars Z remaining = Just ([], remaining)
+split_field_chars (S count) [] = Nothing
+split_field_chars (S count) (character :: remaining) = do
+  (prefix, suffix) ← split_field_chars count remaining
+  Just (character :: prefix, suffix)
+
+read_field : List Char → Maybe (Text, List Char)
+read_field characters = do
+  (count, rest) ← read_number characters 0
+  (content, remaining) ← split_field_chars count rest
+  Just (pack content, remaining)
+
+public export
+read_fields : Number → List Char → Maybe (List Text, List Char)
+read_fields Z rest = Just ([], rest)
+read_fields (S count) characters = do
+  (value, rest) ← read_field characters
+  (values, ending) ← read_fields count rest
+  Just (value :: values, ending)
+
+check_field : Text → Text → Text → Bool
+check_field source expected suffix = case read_field (unpack source) of
+  Nothing ⇒ False
+  Just (value, rest) ⇒ value ≟ expected && rest ≟ unpack suffix
+
+rejected : Text → Bool
+rejected source = case read_field (unpack source) of
+  Nothing ⇒ True
+  Just _ ⇒ False
+
+adjacent : Bool
+adjacent = case read_fields 3 (unpack "1:x0:3:a:b!") of
+  Just ([first, second, third], ['!']) ⇒ first ≟ "x" && second ≟ "" && third ≟ "a:b"
+  _ ⇒ False
+
+short_last : Bool
+short_last = case read_fields 2 (unpack "1:a2:b") of
+  Nothing ⇒ True
+  Just _ ⇒ False
+
+tests : Text
+tests =
+  if not (check_field "0:" "" "") then "empty"
+  else if not (check_field "0:x" "" "x") then "zero and suffix"
+  else if not (check_field ":x" "" "x") then "empty count"
+  else if not (check_field "003:abc2:xy" "abc" "2:xy") then "leading zeros"
+  else if not (check_field "3:abc" "abc" "") then "exact"
+  else if not (check_field "4:a:\nb!" "a:\nb" "!") then "punctuation"
+  else if not (check_field "2:é中!" "é中" "!") then "Unicode"
+  else if not (check_field (field "𝄞é" ++ "2:xy") "𝄞é" "2:xy") then "Unicode round trip"
+  else if not (rejected "" && rejected "12" && rejected "x:y" && rejected "-1:z") then "bad prefix"
+  else if not (rejected "1:" && rejected "4:abc" && rejected "999999:x") then "truncated"
+  else if not adjacent then "adjacent fields"
+  else if not short_last then "short last field"
+  else "ok"
+
+consume_fields : Number → List Char → Text
+consume_fields Z [] = "1"
+consume_fields Z _ = "0"
+consume_fields (S count) characters = case read_field characters of
+  Nothing ⇒ "0"
+  Just (_, rest) ⇒ consume_fields count rest
+
+run_probe : List Char → Text
+run_probe ['!'] = tests
+run_probe ('*' :: characters) = case read_number characters 0 of
+  Nothing ⇒ "0"
+  Just (count, rest) ⇒ consume_fields count rest
+run_probe characters = case read_field characters of
+  Nothing ⇒ "0"
+  Just (value, rest) ⇒ "1" ++ field value ++ pack rest
+
+export
+%export "dex:probe"
+probe : Text → Text
+probe source = run_probe (unpack source)
+
+apply_once : (Int32 → Int32) → Int32 → Int32
+apply_once operation state = operation state
+
+
+main : IO ()
+main = pure ()

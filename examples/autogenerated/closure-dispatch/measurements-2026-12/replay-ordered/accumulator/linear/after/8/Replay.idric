@@ -1,0 +1,154 @@
+module Replay
+
+import Data.Text
+import Data.Maybe
+import Data.Nat
+
+field : Text → Text
+field text = show (length (unpack text)) ++ ":" ++ text
+
+read_number : List Char → Number → Maybe (Number, List Char)
+read_number [] value = Nothing
+read_number (':' :: rest) value = Just (value, rest)
+read_number (character :: rest) value =
+  if character >= '0' && character <= '9'
+    then read_number rest (value × 10 + cast (ord character - ord '0'))
+    else Nothing
+
+read_field_body : Number → List Char → List Char → Maybe (Text, List Char)
+read_field_body Z rest accumulated = Just (pack (reverse accumulated), rest)
+read_field_body (S count) [] accumulated = Nothing
+read_field_body (S count) (character :: rest) accumulated =
+  read_field_body count rest (character :: accumulated)
+
+read_field : List Char → Maybe (Text, List Char)
+read_field characters = do
+  (count, rest) ← read_number characters 0
+  read_field_body count rest []
+
+public export
+read_fields : Number → List Char → Maybe (List Text, List Char)
+read_fields Z rest = Just ([], rest)
+read_fields (S count) characters = do
+  (value, rest) ← read_field characters
+  (values, ending) ← read_fields count rest
+  Just (value :: values, ending)
+
+check_field : Text → Text → Text → Bool
+check_field source expected suffix = case read_field (unpack source) of
+  Nothing ⇒ False
+  Just (value, rest) ⇒ value ≟ expected && rest ≟ unpack suffix
+
+rejected : Text → Bool
+rejected source = case read_field (unpack source) of
+  Nothing ⇒ True
+  Just _ ⇒ False
+
+adjacent : Bool
+adjacent = case read_fields 3 (unpack "1:x0:3:a:b!") of
+  Just ([first, second, third], ['!']) ⇒ first ≟ "x" && second ≟ "" && third ≟ "a:b"
+  _ ⇒ False
+
+short_last : Bool
+short_last = case read_fields 2 (unpack "1:a2:b") of
+  Nothing ⇒ True
+  Just _ ⇒ False
+
+tests : Text
+tests =
+  if not (check_field "0:" "" "") then "empty"
+  else if not (check_field "0:x" "" "x") then "zero and suffix"
+  else if not (check_field ":x" "" "x") then "empty count"
+  else if not (check_field "003:abc2:xy" "abc" "2:xy") then "leading zeros"
+  else if not (check_field "3:abc" "abc" "") then "exact"
+  else if not (check_field "4:a:\nb!" "a:\nb" "!") then "punctuation"
+  else if not (check_field "2:é中!" "é中" "!") then "Unicode"
+  else if not (check_field (field "𝄞é" ++ "2:xy") "𝄞é" "2:xy") then "Unicode round trip"
+  else if not (rejected "" && rejected "12" && rejected "x:y" && rejected "-1:z") then "bad prefix"
+  else if not (rejected "1:" && rejected "4:abc" && rejected "999999:x") then "truncated"
+  else if not adjacent then "adjacent fields"
+  else if not short_last then "short last field"
+  else "ok"
+
+consume_fields : Number → List Char → Text
+consume_fields Z [] = "1"
+consume_fields Z _ = "0"
+consume_fields (S count) characters = case read_field characters of
+  Nothing ⇒ "0"
+  Just (_, rest) ⇒ consume_fields count rest
+
+run_probe : List Char → Text
+run_probe ['!'] = tests
+run_probe ('*' :: characters) = case read_number characters 0 of
+  Nothing ⇒ "0"
+  Just (count, rest) ⇒ consume_fields count rest
+run_probe characters = case read_field characters of
+  Nothing ⇒ "0"
+  Just (value, rest) ⇒ "1" ++ field value ++ pack rest
+
+export
+%export "dex:probe"
+probe : Text → Text
+probe source = run_probe (unpack source)
+
+apply_once : (Int32 → Int32) → Int32 → Int32
+apply_once operation state = operation state
+
+z_extra0 : Int32 → Int32 → Int32
+z_extra0 captured value = captured + value × 2
+
+%export "dex:other_0"
+a_command0 : Int32 → Int32 → Int32
+a_command0 captured value = apply_once (z_extra0 captured) value
+
+z_extra1 : Int32 → Int32 → Int32
+z_extra1 captured value = captured + value × 3
+
+%export "dex:other_1"
+a_command1 : Int32 → Int32 → Int32
+a_command1 captured value = apply_once (z_extra1 captured) value
+
+z_extra2 : Int32 → Int32 → Int32
+z_extra2 captured value = captured + value × 4
+
+%export "dex:other_2"
+a_command2 : Int32 → Int32 → Int32
+a_command2 captured value = apply_once (z_extra2 captured) value
+
+z_extra3 : Int32 → Int32 → Int32
+z_extra3 captured value = captured + value × 5
+
+%export "dex:other_3"
+a_command3 : Int32 → Int32 → Int32
+a_command3 captured value = apply_once (z_extra3 captured) value
+
+z_extra4 : Int32 → Int32 → Int32
+z_extra4 captured value = captured + value × 6
+
+%export "dex:other_4"
+a_command4 : Int32 → Int32 → Int32
+a_command4 captured value = apply_once (z_extra4 captured) value
+
+z_extra5 : Int32 → Int32 → Int32
+z_extra5 captured value = captured + value × 7
+
+%export "dex:other_5"
+a_command5 : Int32 → Int32 → Int32
+a_command5 captured value = apply_once (z_extra5 captured) value
+
+z_extra6 : Int32 → Int32 → Int32
+z_extra6 captured value = captured + value × 8
+
+%export "dex:other_6"
+a_command6 : Int32 → Int32 → Int32
+a_command6 captured value = apply_once (z_extra6 captured) value
+
+z_extra7 : Int32 → Int32 → Int32
+z_extra7 captured value = captured + value × 9
+
+%export "dex:other_7"
+a_command7 : Int32 → Int32 → Int32
+a_command7 captured value = apply_once (z_extra7 captured) value
+
+main : IO ()
+main = pure ()

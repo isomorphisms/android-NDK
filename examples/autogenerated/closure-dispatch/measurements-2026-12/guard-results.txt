@@ -1,0 +1,3 @@
+fixed rejected ('dynamic', 2, 'A𝄞!', 1, 119274, -119256) 394f65ce1a12ad47d27e3aad93330090aa81eb601deca522856cf53b6c79633f
+lost rejected ('lost or mutated captures', 25851, 25951) 26447c69573d37be08551150b200c0138dd5c04815698ec4827f3b296f28ca02
+effect guarded 126 1 6fc0a4d52bd82b53cfbf7af188405f3df7f33de9ab83725fd5828c25bf1c0b5a

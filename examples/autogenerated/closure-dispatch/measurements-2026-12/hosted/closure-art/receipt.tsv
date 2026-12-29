@@ -1,0 +1,6 @@
+closure_fields_ART	PASS
+ordinary_ART_smoke	PASS
+allocation_mode	ordinary_ART_per_pair
+allocation_counter	art.gc.bytes-allocated
+allocation_scope	process_including_observer
+physical_C67	NOT_RUN
