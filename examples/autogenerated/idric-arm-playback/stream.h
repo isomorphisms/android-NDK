@@ -20,6 +20,7 @@ struct stream {
     uint8_t picture[2][picture_bytes];
     uint32_t checksum;
     unsigned decoded;
+    unsigned intra_only;
     int error;
 };
 
