@@ -40,20 +40,29 @@ $(BUILD)/linux.o: linux.S $(CLIP) | $(BUILD)
 $(BUILD)/decoder.o: $(DECODER) | $(BUILD)
 	"$(ARM_CLANG)" $(ASSEMBLY_FLAGS) -c "$<" -o "$@"
 
-$(BUILD)/replay: $(BUILD)/linux.o $(BUILD)/replay.o $(BUILD)/stream.o $(BUILD)/decoder.o
+$(BUILD)/replay: $(BUILD)/linux.o $(BUILD)/replay.o $(BUILD)/stream.o $(BUILD)/decoder.o $(BUILD)/screen.o
 	"$(ARM_CLANG)" $(EXEC_FLAGS) $^ -o "$@"
 
 replay: $(BUILD)/replay
 	mkdir -p "$(ASSETS)"
 	cp "$(CLIP)" "$(ASSETS)/camera.264"
-	"$(QEMU_ARM)" -cpu cortex-a9 "$<" > "$(BUILD)/arm.yuv" 3> "$(ASSETS)/camera.fnv"
+	"$(QEMU_ARM)" -cpu cortex-a9 "$<" > "$(BUILD)/arm.yuv" 3> "$(ASSETS)/camera.fnv" 4> "$(BUILD)/arm.rgba"
 	ffmpeg -v error -xerror -y -f h264 -i "$(ASSETS)/camera.264" -fps_mode passthrough -pix_fmt yuv420p -f rawvideo "$(BUILD)/reference.yuv"
 	test "$$(wc -c < "$(BUILD)/arm.yuv")" -eq 17280000
+	test "$$(wc -c < "$(BUILD)/arm.rgba")" -eq 46080000
 	test "$$(wc -c < "$(ASSETS)/camera.fnv")" -eq 600
 	cmp "$(BUILD)/reference.yuv" "$(BUILD)/arm.yuv"
-	sha256sum "$(CLIP)" "$(DECODER)" "$(BUILD)/decoder.o" "$(BUILD)/stream.o" "$(BUILD)/arm.yuv" "$(ASSETS)/camera.fnv" > "$(BUILD)/replay.sha256"
+	sha256sum "$(CLIP)" "$(DECODER)" "$(BUILD)/decoder.o" "$(BUILD)/stream.o" "$(BUILD)/screen.o" "$(BUILD)/arm.yuv" "$(BUILD)/arm.rgba" "$(ASSETS)/camera.fnv" > "$(BUILD)/replay.sha256"
 	cat "$(BUILD)/replay.sha256"
 	od -An -v -tx4 -j596 "$(ASSETS)/camera.fnv"
+
+# Preview of the actual rendered pixels. Only camera.264 and the checksum
+# ledger enter the APK. The host transcode below is for review only.
+.PHONY: preview
+preview: replay
+	ffmpeg -v error -xerror -y -f rawvideo -pix_fmt rgba -s 320x240 -framerate 15 -i "$(BUILD)/arm.rgba" \
+	  -an -c:v libx264 -pix_fmt yuv420p -crf 12 -movflags +faststart "$(BUILD)/Idric-ARM-preview.mp4"
+	test "$$(ffprobe -v error -count_frames -select_streams v -show_entries stream=nb_read_frames -of csv=p=0 "$(BUILD)/Idric-ARM-preview.mp4")" -eq 150
 
 ifeq ($(ABI),armeabi-v7a)
 SO := $(BUILD)/libidricavc.so

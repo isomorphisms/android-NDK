@@ -58,6 +58,9 @@ enum status next_picture(struct stream *s) {
     if (n >= frames) return trailing_data;
     unsigned size = read_slice(s);
     if (size < 2) return bad_slice;
+    // The restricted P header begins with three ue(0) fields. Keep the
+    // four-bit frame_num synchronized with the sole reference picture.
+    if (n && s->payload[1] >> 1 != (0x70u | (n & 15))) return bad_slice;
     if (n + 1 == frames && s->position != s->end) return trailing_data;
     uint8_t *dst = s->picture[n & 1];
     const uint8_t *src = n ? current_picture(s) : 0;
