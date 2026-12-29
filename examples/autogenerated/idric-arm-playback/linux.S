@@ -12,6 +12,7 @@ _start:
     ldr r0, =camera
     ldr r1, =camera_end
     subs r1, r1, r0
+    movs r2, #INTRA_ONLY
     bl replay
 #endif
     movs r7, #1
