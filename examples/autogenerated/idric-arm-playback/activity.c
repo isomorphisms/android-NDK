@@ -1,7 +1,9 @@
 #include "screen.h"
 
 #include <android/asset_manager.h>
+#include <android/input.h>
 #include <android/log.h>
+#include <android/looper.h>
 #include <android/native_activity.h>
 #include <android/window.h>
 #include <inttypes.h>
@@ -168,6 +170,34 @@ static void removed(ANativeActivity *activity, ANativeWindow *window) {
     player->window = NULL;
 }
 
+// Drain the queue on the activity thread, including after the last frame.
+// Leave unhandled events such as Back to the framework.
+static int drain_input(int fd, int events, void *data) {
+    (void)fd;
+    (void)events;
+    AInputQueue *queue = data;
+    AInputEvent *event;
+    while (AInputQueue_getEvent(queue, &event) >= 0) {
+        if (AInputQueue_preDispatchEvent(queue, event)) continue;
+        AInputQueue_finishEvent(queue, event, 0);
+    }
+    return 1;
+}
+
+static void input_created(ANativeActivity *activity, AInputQueue *queue) {
+    ALooper *looper = ALooper_forThread();
+    if (!looper) {
+        ANativeActivity_finish(activity);
+        return;
+    }
+    AInputQueue_attachLooper(queue, looper, ALOOPER_POLL_CALLBACK, drain_input, queue);
+}
+
+static void input_destroyed(ANativeActivity *activity, AInputQueue *queue) {
+    (void)activity;
+    AInputQueue_detachLooper(queue);
+}
+
 static void destroy(ANativeActivity *activity) {
     stop(activity->instance);
     free(activity->instance);
@@ -190,5 +220,7 @@ void ANativeActivity_onCreate(ANativeActivity *activity, void *saved, size_t byt
     activity->callbacks->onPause = pause_playback;
     activity->callbacks->onNativeWindowCreated = created;
     activity->callbacks->onNativeWindowDestroyed = removed;
+    activity->callbacks->onInputQueueCreated = input_created;
+    activity->callbacks->onInputQueueDestroyed = input_destroyed;
     activity->callbacks->onDestroy = destroy;
 }
