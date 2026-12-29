@@ -37,7 +37,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: fuego-ironworks/idric-arm-thumb
-          ref: b2b2332fdd201beb5fbaf0858dcc6894c205fafb
+          ref: 61f7b6c0416cf0fc6e378aa6986e959362cc055d
           path: .arm
           persist-credentials: false
       - name: Encode CC0 camera footage with x264 and the original I-P encoder
