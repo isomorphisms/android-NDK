@@ -1,0 +1,17 @@
+// Freestanding integration test. Link the Android decoder and stream
+// objects directly. No libc, Android services or reference decoder here.
+#include "stream.h"
+
+extern int write_all(unsigned fd, const void *data, unsigned size);
+static struct stream video;
+
+int replay(const uint8_t *start, unsigned size) {
+    if (open_stream(&video, start, size) != complete) return 1;
+    for (unsigned i = 0; i < frames; ++i) {
+        enum status state = next_picture(&video);
+        if (state != complete) return state;
+        if (!write_all(1, current_picture(&video), picture_bytes)) return 10;
+        if (!write_all(3, &video.checksum, sizeof video.checksum)) return 11;
+    }
+    return 0;
+}
