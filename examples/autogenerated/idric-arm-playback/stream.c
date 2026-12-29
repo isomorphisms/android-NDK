@@ -1,6 +1,7 @@
 #include "stream.h"
 
-// arm-linux-androideabi, Thumb-2. The input includes the one-byte NAL header.
+// The decoder takes three native pointers and one 32-bit count on both ABIs.
+// The input includes the one-byte NAL header.
 extern int decode_picture(const uint8_t *payload, unsigned size,
                           const uint8_t *previous, uint8_t *output);
 

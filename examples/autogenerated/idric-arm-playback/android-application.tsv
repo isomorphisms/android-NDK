@@ -1,0 +1,8 @@
+schema	catfood-android-application-v1
+repository	isomorphisms/android-NDK
+package_id	org.isomorphisms.androidndk.idricavc
+launcher_label	Idric ARM video
+min_sdk	33
+packaging	split
+armeabi-v7a	supported
+arm64-v8a	supported

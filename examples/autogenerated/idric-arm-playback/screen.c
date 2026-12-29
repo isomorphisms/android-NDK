@@ -77,7 +77,13 @@ void report(uint32_t *image, int pitch, const struct timing *t,
         "WINDOW ERROR", "CANCELLED"
     };
     const uint32_t lime = 0xff5bf6dfu, red = 0xff7878ffu;
-    label(image, pitch, 22, 18, 2, lime, "IDRIC ARM / H.264");
+#if defined(__aarch64__)
+    label(image, pitch, 22, 18, 2, lime, "IDRIC ARM64 / H.264");
+#elif defined(__arm__) && __ARM_ARCH == 7
+    label(image, pitch, 22, 18, 2, lime, "IDRIC ARMV7 / H.264");
+#else
+#error unsupported playback architecture
+#endif
     label(image, pitch, 22, 43, 1, 0xffedf7f6u, "320 X 240    15 FPS    YUV420P");
     label(image, pitch, 22, 63, 2, state == complete ? lime : red, labels[state]);
     field(image, pitch, 89,  "DECODED", s->decoded, 0);
