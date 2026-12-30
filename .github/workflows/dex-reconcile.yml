@@ -154,7 +154,19 @@ jobs:
           fi
           command -v rg
           rg --version | head -n 1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: isomorphisms/dex-reader-ndk
+          ref: 25f4da3ef9f9cdde78065e72c5659bf344dea8ee
+          path: .tools/dex-reader
+          persist-credentials: false
+      - name: Build and test the independent host DEX reader
+        env:
+          ICK: ${{ steps.ick.outputs.compiler }}
+        run: make -C .tools/dex-reader check
       - name: Build canonical package and run host/source regressions serially
+        env:
+          ANDROID_DEX_READER: ${{ github.workspace }}/.tools/dex-reader/build/read-dex
         shell: sh
         run: grease dex/idric/prepare-reconcile.grease "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE/.tools/Idric" "$ANDROID_HOME" "$RUNNER_TEMP/dex-evidence"
       - name: Measure closure work in generated DEX and verify wasteful controls

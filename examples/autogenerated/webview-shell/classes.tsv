@@ -1,0 +1,20 @@
+type	Landroid/app/Activity;
+type	Landroid/os/Bundle;
+type	Landroid/view/Menu;
+type	Landroid/view/MenuItem;
+type	Ljava/lang/String;
+type	Ljava/lang/System;
+type	Lorg/isomorphisms/webview/BridgeActivity;
+type	V
+type	Z
+class	Lorg/isomorphisms/webview/BridgeActivity;	Landroid/app/Activity;	1
+method	Lorg/isomorphisms/webview/BridgeActivity;	<clinit>()V	10008
+invoke	Lorg/isomorphisms/webview/BridgeActivity;	<clinit>()V	Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V
+method	Lorg/isomorphisms/webview/BridgeActivity;	<init>()V	10001
+invoke	Lorg/isomorphisms/webview/BridgeActivity;	<init>()V	Landroid/app/Activity;-><init>()V
+method	Lorg/isomorphisms/webview/BridgeActivity;	onBackPressed()V	101
+method	Lorg/isomorphisms/webview/BridgeActivity;	onCreate(Landroid/os/Bundle;)V	101
+method	Lorg/isomorphisms/webview/BridgeActivity;	onCreateOptionsMenu(Landroid/view/Menu;)Z	101
+method	Lorg/isomorphisms/webview/BridgeActivity;	onDestroy()V	101
+method	Lorg/isomorphisms/webview/BridgeActivity;	onOptionsItemSelected(Landroid/view/MenuItem;)Z	101
+complete	1	2

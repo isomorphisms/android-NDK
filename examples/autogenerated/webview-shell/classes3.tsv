@@ -1,0 +1,14 @@
+type	Landroid/webkit/WebMessage;
+type	Landroid/webkit/WebMessagePort$WebMessageCallback;
+type	Landroid/webkit/WebMessagePort;
+type	Ljava/lang/String;
+type	Ljava/lang/System;
+type	Lorg/isomorphisms/webview/BridgeMessageCallback;
+type	V
+class	Lorg/isomorphisms/webview/BridgeMessageCallback;	Landroid/webkit/WebMessagePort$WebMessageCallback;	1
+method	Lorg/isomorphisms/webview/BridgeMessageCallback;	<clinit>()V	10008
+invoke	Lorg/isomorphisms/webview/BridgeMessageCallback;	<clinit>()V	Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V
+method	Lorg/isomorphisms/webview/BridgeMessageCallback;	<init>()V	10001
+invoke	Lorg/isomorphisms/webview/BridgeMessageCallback;	<init>()V	Landroid/webkit/WebMessagePort$WebMessageCallback;-><init>()V
+method	Lorg/isomorphisms/webview/BridgeMessageCallback;	onMessage(Landroid/webkit/WebMessagePort;Landroid/webkit/WebMessage;)V	101
+complete	1	2

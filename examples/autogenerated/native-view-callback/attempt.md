@@ -12,12 +12,15 @@ class plan stays distinct from checked-ANF application method lowering.
 The qualification input is this checked `FrameworkClass` plan. The output is
 a fresh DEX file; invalid class/interface/native-method plans must return
 `Left` before writing bytes. A pinned Idriç compiler builds the library and
-fixture. Independent AOSP decoding and baksmali check inheritance, interfaces
-and native callback signatures. Repeated generation must be byte-identical.
+fixture. AOSP dexdump checks the checksum and disassembly. The independently
+built dex-reader-ndk must finish decoding before its rows are compared to
+[expected.tsv](expected.tsv). The fixed contract covers both parents,
+constructor calls, the listener interface and all three public native
+callbacks (hexadecimal flags 101). Generation must be byte-identical.
 
 Packaging combines that actual DEX with the existing native fixture and signer.
-The DEX-free receipt remains v2; the explicit-DEX lane uses v3 and includes
-launcher, DEX bytes and subclass-oracle identity in material identity. The DEX
+The DEX-free receipt remains v2; framework launchers with DEX use v3.
+A subclass uses v4 and binds the DEX, reader and launcher verifier. The DEX
 payload receives the same epoch/mode/ZIP normalization as other payloads.
 The independent verifier checks both the APK and its extracted DEX digest.
 Host compilation/decoding, reproducible packaging and historical API29 callback
