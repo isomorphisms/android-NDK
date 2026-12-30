@@ -7,6 +7,7 @@ device-specific hardware discoveries.
 | Area | Current implementation | Boundary |
 | --- | --- | --- |
 | audio | [`audio/`](audio/) | portable PCM-input contract plus an Android AAudio backend |
+| video | [`video/`](video/) | timed H.264 decoder output to a native window |
 | sensors | [`sensors/accelerometer/`](sensors/accelerometer/) | Android NDK accelerometer event adapter |
 
 Each imported implementation is an exact source copy at the recorded revision.

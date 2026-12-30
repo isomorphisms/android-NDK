@@ -1,0 +1,72 @@
+#!/usr/bin/env grease
+set -eu -o pipefail
+if (len(ARGV) !== 3) { echo 'usage: verify-emulator.grease ADB APK EVIDENCE' >&2; exit 2 }
+var adb = ARGV[0]
+var apk = ARGV[1]
+var evidence = ARGV[2]
+for path in "$adb" "$apk" "$evidence" {
+  if (path[0] !== '/') { echo 'absolute paths required' >&2; exit 2 }
+}
+test ! -e "$evidence"
+mkdir -p "$evidence"
+var package = 'org.isomorphisms.androidndk.avcprobe'
+var device = 'emulator-5554'
+"$adb" -s "$device" shell getprop ro.product.cpu.abi | tr -d '\r' | grep -Fx x86_64
+"$adb" -s "$device" shell getprop ro.build.version.sdk | tr -d '\r' | grep -Fx 34
+"$adb" -s "$device" shell getprop ro.build.fingerprint > "$evidence/fingerprint.txt"
+"$adb" -s "$device" install "$apk"
+var installed = $("$adb" -s "$device" shell pm path "$package" | tr -d '\r' | sed 's/^package://')
+"$adb" -s "$device" pull "$installed" "$evidence/received.apk"
+cmp "$apk" "$evidence/received.apk"
+sha256sum "$apk" "$evidence/received.apk" > "$evidence/package.sha256"
+
+proc launch {
+  "$adb" -s "$device" shell am start -W -n "$package/android.app.NativeActivity"
+}
+
+proc observe(name) {
+  "$adb" -s "$device" logcat -d -v raw -s AvcProbe:I | tr -d '\r' > "$evidence/$name.log"
+  cat "$evidence/$name.log"
+}
+
+# Interrupt a live trial, then require a complete pair from the resumed run.
+launch
+sleep 1
+"$adb" -s "$device" shell input keyevent KEYCODE_HOME
+sleep 1
+observe pause
+grep -Em1 'height=720 status=cancelled .*decoded=[1-9]' "$evidence/pause.log"
+launch
+sleep 1
+"$adb" -s "$device" exec-out screencap -p > "$evidence/early.png"
+sleep 1
+"$adb" -s "$device" exec-out screencap -p > "$evidence/later.png"
+sleep 5
+"$adb" -s "$device" exec-out screencap -p > "$evidence/second.png"
+sleep 8
+observe complete
+"$adb" -s "$device" exec-out screencap -p > "$evidence/readout.png"
+grep -Fx 'readout=posted' "$evidence/complete.log"
+awk '
+/ status=complete / {
+  for (i=1;i<=NF;i++) { split($i,k,"="); value[k[1]]=k[2] }
+  if (value["height"] != (n == 0 ? 720 : 1080) || !length(value["codec"]) ||
+      value["queued"] != 180 || value["decoded"] != 180 || value["submitted"] < 1 ||
+      value["late_drops"] + value["submitted"] != 180 || value["callbacks"] < 1 ||
+      value["last_output_us"] - value["first_output_us"] < 5800000) exit 1
+  n++
+}
+END { if (n != 2) exit 1 }
+' "$evidence/complete.log"
+
+# Follow the actual yellow-green rectangle. Changing log lines or pixels in
+# Android navigation chrome do not establish visible video motion.
+for name in early later second {
+  ffmpeg -v error -xerror -i "$evidence/$name.png" -vf scale=160:90 -f rawvideo -pix_fmt rgb24 - |
+    od -An -v -tu1 -w3 |
+    awk '$1 > 155 && $2 > 185 && $3 < 150 { n++; x+=(NR-1)%160 } END { if (n<100) exit 1; print x/n }' \
+      > "$evidence/$name.x"
+}
+awk 'NR==1 { first=$1 } NR==2 { if ($1-first < 12) exit 1 } END { if (NR!=2) exit 1 }' \
+  "$evidence/early.x" "$evidence/later.x"
+echo 'PASS x86-64 Android 14 emulator. Both clips drained, motion observed, readout posted.'
