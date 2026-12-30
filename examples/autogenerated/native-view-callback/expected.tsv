@@ -1,0 +1,20 @@
+type	I
+type	Landroid/app/NativeActivity;
+type	Landroid/content/Intent;
+type	Landroid/view/View$OnClickListener;
+type	Landroid/view/View;
+type	Ljava/lang/Object;
+type	Lorg/isomorphisms/NativeClickListener;
+type	Lorg/isomorphisms/NativeViewActivity;
+type	V
+class	Lorg/isomorphisms/NativeClickListener;	Ljava/lang/Object;	1
+implements	Lorg/isomorphisms/NativeClickListener;	Landroid/view/View$OnClickListener;
+method	Lorg/isomorphisms/NativeClickListener;	<init>()V	10001
+invoke	Lorg/isomorphisms/NativeClickListener;	<init>()V	Ljava/lang/Object;-><init>()V
+method	Lorg/isomorphisms/NativeClickListener;	onClick(Landroid/view/View;)V	101
+class	Lorg/isomorphisms/NativeViewActivity;	Landroid/app/NativeActivity;	1
+method	Lorg/isomorphisms/NativeViewActivity;	<init>()V	10001
+invoke	Lorg/isomorphisms/NativeViewActivity;	<init>()V	Landroid/app/NativeActivity;-><init>()V
+method	Lorg/isomorphisms/NativeViewActivity;	onActivityResult(IILandroid/content/Intent;)V	101
+method	Lorg/isomorphisms/NativeViewActivity;	onNewIntent(Landroid/content/Intent;)V	101
+complete	2	2

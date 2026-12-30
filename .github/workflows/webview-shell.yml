@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   direct-dex:
     runs-on: ubuntu-24.04
@@ -44,7 +45,22 @@ jobs:
         env:
           PATH: ${{ github.workspace }}/compiler/_/.tools/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
         run: make -C dex/idric webview-shell webview-shell-determinism IDRIC=${{ github.workspace }}/compiler/_/build/exec/idris2
-      - name: Independent DEX header and digest validation
+      - name: Qualify ICK for the independent host reader
+        id: ick
+        uses: isomorphisms/ai-ci/ick-host@32cb45b3a3a257aeb07881c75f3b846495cfb2c9
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: isomorphisms/dex-reader-ndk
+          ref: 25f4da3ef9f9cdde78065e72c5659bf344dea8ee
+          path: .tools/dex-reader
+          persist-credentials: false
+      - name: Build and test the independent host DEX reader
+        env:
+          ICK: ${{ steps.ick.outputs.compiler }}
+        run: make -C .tools/dex-reader check
+      - name: Check DEX headers, digests and all three callback contracts
+        env:
+          ANDROID_DEX_READER: ${{ github.workspace }}/.tools/dex-reader/build/read-dex
         run: make -C dex/idric webview-shell-check
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

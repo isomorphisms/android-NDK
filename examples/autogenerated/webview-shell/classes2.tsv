@@ -1,0 +1,24 @@
+type	Landroid/graphics/Bitmap;
+type	Landroid/net/http/SslError;
+type	Landroid/webkit/SslErrorHandler;
+type	Landroid/webkit/WebResourceRequest;
+type	Landroid/webkit/WebResourceResponse;
+type	Landroid/webkit/WebView;
+type	Landroid/webkit/WebViewClient;
+type	Ljava/lang/String;
+type	Ljava/lang/System;
+type	Lorg/isomorphisms/webview/BridgeClient;
+type	V
+type	Z
+class	Lorg/isomorphisms/webview/BridgeClient;	Landroid/webkit/WebViewClient;	1
+method	Lorg/isomorphisms/webview/BridgeClient;	<clinit>()V	10008
+invoke	Lorg/isomorphisms/webview/BridgeClient;	<clinit>()V	Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V
+method	Lorg/isomorphisms/webview/BridgeClient;	<init>()V	10001
+invoke	Lorg/isomorphisms/webview/BridgeClient;	<init>()V	Landroid/webkit/WebViewClient;-><init>()V
+method	Lorg/isomorphisms/webview/BridgeClient;	onPageCommitVisible(Landroid/webkit/WebView;Ljava/lang/String;)V	101
+method	Lorg/isomorphisms/webview/BridgeClient;	onPageFinished(Landroid/webkit/WebView;Ljava/lang/String;)V	101
+method	Lorg/isomorphisms/webview/BridgeClient;	onPageStarted(Landroid/webkit/WebView;Ljava/lang/String;Landroid/graphics/Bitmap;)V	101
+method	Lorg/isomorphisms/webview/BridgeClient;	onReceivedSslError(Landroid/webkit/WebView;Landroid/webkit/SslErrorHandler;Landroid/net/http/SslError;)V	101
+method	Lorg/isomorphisms/webview/BridgeClient;	shouldInterceptRequest(Landroid/webkit/WebView;Landroid/webkit/WebResourceRequest;)Landroid/webkit/WebResourceResponse;	101
+method	Lorg/isomorphisms/webview/BridgeClient;	shouldOverrideUrlLoading(Landroid/webkit/WebView;Landroid/webkit/WebResourceRequest;)Z	101
+complete	1	2

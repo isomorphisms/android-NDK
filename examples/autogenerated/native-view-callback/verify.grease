@@ -1,12 +1,12 @@
 #!/usr/bin/env grease
-if (len(ARGV) !== 6) { echo 'usage: verify.grease REPOSITORY CORE BACKEND_TTC DEXDUMP BAKSMALI NEW_OUTPUT'; exit 2 }
+if (len(ARGV) !== 6) { echo 'usage: verify.grease REPOSITORY CORE BACKEND_TTC DEXDUMP READER NEW_OUTPUT'; exit 2 }
 var repository = ARGV[0]
 var core = ARGV[1]
 var modules = ARGV[2]
 var dexdump = ARGV[3]
-var baksmali = ARGV[4]
+var reader = ARGV[4]
 var output = ARGV[5]
-for path in "$repository" "$core" "$modules" "$dexdump" "$baksmali" "$output" {
+for path in "$repository" "$core" "$modules" "$dexdump" "$reader" "$output" {
   if (len(path) === 0 or path[0] !== '/') { echo 'absolute path required'; exit 2 }
 }
 if test -e "$output" { echo 'refusing reused callback evidence'; exit 1 }
@@ -28,14 +28,9 @@ env CHEZ="$core/_/.tools/bin/scheme" "$output/native-callback" "$output/repeat.d
 cmp "$output/classes.dex" "$output/repeat.dex"
 "$dexdump" -c "$output/classes.dex" > "$output/checksum.txt"
 "$dexdump" -d "$output/classes.dex" > "$output/disassembly.txt"
-java -jar "$baksmali" disassemble "$output/classes.dex" -o "$output/smali"
-rg -q -x -F '.implements Landroid/view/View$OnClickListener;' "$output/smali/org/isomorphisms/NativeClickListener.smali"
-rg -q -x -F '.method public native onClick(Landroid/view/View;)V' "$output/smali/org/isomorphisms/NativeClickListener.smali"
-rg -q -x -F '.super Landroid/app/NativeActivity;' "$output/smali/org/isomorphisms/NativeViewActivity.smali"
-rg -q -x -F '.method public native onNewIntent(Landroid/content/Intent;)V' "$output/smali/org/isomorphisms/NativeViewActivity.smali"
-rg -q -x -F '.method public native onActivityResult(IILandroid/content/Intent;)V' "$output/smali/org/isomorphisms/NativeViewActivity.smali"
-cp "$baksmali" "$output/baksmali.jar"
-sha256sum "$output/classes.dex" "$output/baksmali.jar" > "$output/sha256.txt"
+"$reader" "$output/classes.dex" > "$output/records.tsv"
+diff -u "$source/expected.tsv" "$output/records.tsv"
+sha256sum "$output/classes.dex" "$reader" "$source/expected.tsv" > "$output/sha256.txt"
 git -C "$repository" rev-parse HEAD > "$output/backend-revision.txt"
 git -C "$core" rev-parse HEAD > "$output/compiler-revision.txt"
 echo 'PASS pinned native callback compilation, refusal controls, deterministic DEX and independent decoding' > "$output/result.txt"

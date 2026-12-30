@@ -32,6 +32,17 @@ checks alone do not prove WebView behavior. No fallback selected. First new
 capability: reusable direct Android callback metadata emission. Acceptance:
 ART loads all three classes and dispatches native lifecycle and message calls.
 
+## Checking the finished DEX
+
+Set `ANDROID_DEX_READER` to the absolute path of the reader built and tested
+by the pinned checkout in the WebView workflow. Run
+`make -C dex/idric webview-shell-check` after emission. The dedicated and
+canonical builds compare the same three record files, one per DEX. They
+cover all twelve public native methods, their owners and parents, and
+the constructor and library loader calls. The reader reports the call
+to loadLibrary without checking its string argument. Keep the independent
+header checks and byte-for-byte regeneration.
+
 ## Observed result
 
 [Host qualification run](https://github.com/isomorphisms/android-NDK/actions/runs/39094757573)
