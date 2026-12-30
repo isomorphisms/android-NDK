@@ -1,0 +1,28 @@
+#!/usr/bin/env grease
+set -eu -o pipefail
+if (len(ARGV) !== 4) {
+  echo 'usage: grease verify-nativeactivity-launcher.grease READER APPROVED_SHA256 FINISHED_DEX LAUNCHER' >&2
+  exit 2
+}
+var reader = ARGV[0]
+var approved = ARGV[1]
+var dex = ARGV[2]
+var launcher = ARGV[3]
+proc fail(message) { echo "android-NDK launcher verification failed: $message" >&2; exit 1 }
+var work = $(mktemp -d)
+trap --add EXIT { rm -rf -- "$work" }
+# Execute the same file whose digest was checked, even if the build tree changes.
+install -m 0700 -- "$reader" "$work/read-dex"
+var actual = $(sha256sum "$work/read-dex" | cut -d ' ' -f1)
+if (approved !== actual) { fail 'DEX reader digest changed' }
+# A late error can follow valid class records. Never pipe into an early match.
+if ! "$work/read-dex" "$dex" > "$work/classes.tsv" { fail 'failed to decode finished DEX' }
+if ! awk -F '\t' '
+  $1 == "class" { count++ }
+  $1 == "complete" { done++; last=NR; total=$2; fields=NF }
+  END { exit !(done == 1 && last == NR && fields == 3 && count && count == total) }
+' "$work/classes.tsv" { fail 'incomplete DEX reader output' }
+var path = $(printf '%s' "$launcher" | tr . /)
+var parent = $(awk -F '\t' -v owner="L$path;" '$1 == "class" && $2 == owner && NF == 4 {print $3}' "$work/classes.tsv")
+if (parent === '') { fail 'declared NativeActivity subclass is absent from finished DEX' }
+if (parent !== 'Landroid/app/NativeActivity;') { fail 'declared launcher does not directly extend framework NativeActivity' }

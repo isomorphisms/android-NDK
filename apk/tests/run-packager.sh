@@ -180,6 +180,20 @@ if [[ -n ${ANDROID_TEST_DEX_FILE:-} ]]; then
         "$work/subclass.xml" "$work/libfixture.so" armeabi-v7a "$work/subclass.apk"
     bash "$repo_root/apk/verify-nativeactivity-receipt.sh" "$work/subclass.receipt.tsv" "$work/subclass.apk"
     grep -Fq $'launcher_activity\torg.isomorphisms.NativeViewActivity' "$work/subclass.receipt.tsv"
+    grep -Fxq $'schema\tandroid-ndk-nativeactivity-apk-v4' "$work/subclass.receipt.tsv"
+    grep -Fxq $'dex_reader_sha256\t'"$ANDROID_DEX_READER_SHA256" "$work/subclass.receipt.tsv"
+    cp "$work/subclass.apk" "$work/before.apk"
+    cp "$work/subclass.receipt.tsv" "$work/before.receipt.tsv"
+    if ANDROID_DEX_READER_SHA256=0000000000000000000000000000000000000000000000000000000000000000 \
+        ANDROID_ACTIVITY_CLASS=org.isomorphisms.NativeViewActivity \
+        ANDROID_DEX_FILE="$ANDROID_TEST_DEX_FILE" ANDROID_REQUIRE_NO_DEX=0 \
+        bash "$repo_root/apk/build-nativeactivity-apk.sh" \
+        "$work/subclass.xml" "$work/libfixture.so" armeabi-v7a "$work/subclass.apk" > "$work/changed-reader.log" 2>&1; then
+        echo 'unapproved reader passed launcher verification' >&2; exit 1
+    fi
+    grep -Fq 'DEX reader digest changed' "$work/changed-reader.log"
+    cmp "$work/before.apk" "$work/subclass.apk"
+    cmp "$work/before.receipt.tsv" "$work/subclass.receipt.tsv"
     if ANDROID_DEX_FILE="$ANDROID_TEST_DEX_FILE" ANDROID_REQUIRE_NO_DEX=1 \
         bash "$repo_root/apk/build-nativeactivity-apk.sh" \
         "$repo_root/apk/tests/fixtures/AndroidManifest.xml" "$work/libfixture.so" armeabi-v7a \
