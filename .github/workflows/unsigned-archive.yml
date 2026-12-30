@@ -1,0 +1,20 @@
+name: Unsigned APK structure
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Qualify host ICK
+        id: ick
+        uses: isomorphisms/ai-ci/ick-host@32cb45b3a3a257aeb07881c75f3b846495cfb2c9
+      - name: Verify with the qualified compiler
+        env:
+          ICK: ${{ steps.ick.outputs.compiler }}
+        run: make -f apk/unsigned.mk check-unsigned

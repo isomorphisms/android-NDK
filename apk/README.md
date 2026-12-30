@@ -198,3 +198,18 @@ Grease revision through Cat Food. The `.sh` verifier/qualifier entries are only
 compatibility dispatchers for existing callers. The SDK packager remains the
 explicit pre-existing Bash/Android-tools boundary. No owned verification logic
 is delegated from Grease to Bash.
+
+## Inspect an unsigned source build
+
+With an absolute qualified host ICK path in `ICK`, run
+`make -f apk/unsigned.mk check-unsigned` at the repository root. Then run
+`build/inspect-unsigned FILE.apk`. This checks the narrow ZIP32 layout
+produced by aapt2, zip -X and zipalign for [SURFER](https://github.com/isomorphismes/algebraic-variety-explorer-mobile).
+It accepts contiguous local records with zero alignment padding, an Android
+manifest, unique printable paths, and a matching directory. It rejects
+META-INF, signing blocks, archive comments, gaps and ambiguous entries.
+
+The caller must still check decompression, alignment, identity, the exact
+DEX and native payloads. Use a signature verifier for signed deliveries.
+The [independent DEX reader](https://github.com/isomorphisms/dex-reader-ndk)
+handles the separate task of reading method bodies in the extracted DEX.
