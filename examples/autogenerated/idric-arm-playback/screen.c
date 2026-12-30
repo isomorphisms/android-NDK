@@ -77,17 +77,24 @@ void report(uint32_t *image, int pitch, const struct timing *t,
         "WINDOW ERROR", "CANCELLED"
     };
     const uint32_t lime = 0xff5bf6dfu, red = 0xff7878ffu;
-    label(image, pitch, 22, 18, 2, lime, "IDRIC ARM / H.264");
+#if defined(__aarch64__)
+    label(image, pitch, 22, 18, 2, lime, "IDRIC ARM64 / H.264 V2");
+#elif defined(__arm__) && __ARM_ARCH == 7
+    label(image, pitch, 22, 18, 2, lime, "IDRIC ARMV7 / H.264 V2");
+#else
+#error unsupported playback architecture
+#endif
     label(image, pitch, 22, 43, 1, 0xffedf7f6u, "320 X 240    15 FPS    YUV420P");
     label(image, pitch, 22, 63, 2, state == complete ? lime : red, labels[state]);
     field(image, pitch, 89,  "DECODED", s->decoded, 0);
     field(image, pitch, 103, "POSTED", t->posted, 0);
-    field(image, pitch, 117, "ONE FRAME LATE", t->late, 0);
-    field(image, pitch, 131, "FIRST POST MS", (uint32_t)t->first_us / 1000, 0);
-    field(image, pitch, 145, "MAX DECODE US", t->max_decode_us, 0);
-    field(image, pitch, 159, "MAX POST LAG US", t->max_late_us, 0);
-    field(image, pitch, 173, "ELAPSED MS", (uint32_t)t->total_us / 1000, 0);
-    field(image, pitch, 187, "YUV FNV1A", s->checksum, 1);
+    field(image, pitch, 117, "LATE POSTS", t->late, 0);
+    field(image, pitch, 131, "LATE AFTER FIRST", t->late_after_first, 0);
+    field(image, pitch, 145, "FIRST POST US", t->first_us, 0);
+    field(image, pitch, 159, "MAX DECODE US", t->max_decode_us, 0);
+    field(image, pitch, 173, "MAX POST LAG US", t->max_late_us, 0);
+    field(image, pitch, 187, "ELAPSED MS", (uint32_t)t->total_us / 1000, 0);
     if (s->error) field(image, pitch, 201, "DECODER STATUS", (unsigned)s->error, 1);
-    label(image, pitch, 22, 220, 1, lime, "HOME AND REOPEN TO REPLAY");
+    else field(image, pitch, 201, "YUV FNV1A", s->checksum, 1);
+    label(image, pitch, 22, 220, 2, lime, "TAP TO REPLAY");
 }

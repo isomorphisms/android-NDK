@@ -4,7 +4,7 @@
 #include "stream.h"
 
 struct timing {
-    unsigned posted, late;
+    unsigned posted, late, late_after_first;
     int64_t first_us, total_us, max_decode_us, max_late_us;
 };
 
