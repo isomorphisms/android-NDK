@@ -56,7 +56,8 @@ The workflow pins ICK for C, NDK r29 for assembly and linking, and the
 Wegert public test signer for package `org.isomorphisms.androidndk.idricavc`.
 The application is separate from `avcprobe`. It needs Android 13 or later,
 a matching ARMv7 or ARM64 package, and no permissions. Launch **Idric ARM video** to begin.
-Exiting to Home and reopening starts over. There is no seek or pause UI.
+Tap the results screen to replay. Exiting to Home and reopening also
+starts over. There is no seek or pause UI.
 
 For a local diagnostic on an x86-64 Linux build host, first run
 `make verify-footage` in the companion example. Its target checks the
@@ -76,7 +77,11 @@ build uses ICK for all application C including stream handling and drawing.
    only system interactions are output and exit. The 17,280,000 raw YUV
    bytes must match FFmpeg in order. The 46,080,000 rendered RGBA bytes are
    separate. `preview` transcodes those RGBA bytes on the host for viewing.
-3. The finished ABI-specific package contains the compressed camera asset
+3. The ICK build runs `activity-check` before signing. It feeds the same
+   compressed asset and rolling checksums to the Android activity objects,
+   compares every posted video pixel to `replay` and exercises input,
+   teardown and restart. The Linux substitutes stay out of the APK.
+4. The finished ABI-specific package contains the compressed camera asset
    and 600 bytes of rolling checksums. Neither raw pictures nor the MP4
    preview are included. The activity stops on a bad frame or mismatch.
 
@@ -85,7 +90,7 @@ not prove scanout. Decode time includes framing and hashing. Post lag is
 relative to the ideal deadline, including the first picture. The late count
 uses a full 1/15 second as threshold. No frame is skipped to catch up.
 The total includes the final frame's remaining display interval. A real
-handset test still needs a full uninterrupted run and the final readout.
+handset test also needs working input during playback and after the report.
 
 ## Paired run
 
@@ -114,3 +119,33 @@ ARM64 or ARMV7. For this local clip the expected end state is COMPLETE,
 150 decoded, 150 posted and YUV FNV1A C6ED8B6E. If the scaler changes,
 use the matching run's camera.fnv instead. A physical acceptance record
 must identify the device instance, package digest and result screen.
+
+## C67 input after playback
+
+A successful decode and a responsive activity are independent results. The
+C67 ARM64 report showed 150 decoded and 150 posted in 10,000 ms, with
+checksum C6ED8B6E. Maximum decode time was 7,138 µs and maximum lag was
+66,925 µs. One post was late. The first post time was truncated to 66 ms,
+so the report cannot identify which post was late. A second C67 screenshot
+showed Android's unresponsive-app dialog. Neither screenshot is an A1 run.
+Version 1 of the ARM64 package registered no input queue callbacks. An event
+could remain outstanding even after the worker completed. Without an Android
+ANR trace, the cause of this particular dialog remains unconfirmed.
+
+Input belongs to the Android activity thread. Attach on queue creation and
+detach before destruction. The framework may take a key during pre-dispatch.
+Otherwise finish each event exactly once. The worker publishes replay readiness
+only after posting its report and finishing cleanup. A touch sequence that
+begins before the report, crosses a pause or is cancelled must not restart
+the player. An accepted release must be acknowledged before restarting.
+The activity-level test uses the Android ABI and substitutes a window, clock,
+queue and scheduler in the Linux test executable. Idriç owns decoding. The
+application-owned C adapter and its test own the Android callback contract.
+
+On the C67, install version 2 over the original ARM64 test. Touch the
+screen during playback and let the clip finish. Check for 150/150 and
+C6ED8B6E. FIRST POST US now retains microseconds and LATE AFTER FIRST
+counts only submissions 2 through 150. Tap the report once, wait for
+the second report, then use Back. Confirm the second complete run and
+normal exit without a system warning. The Linux test cannot establish
+that the physical Android input dispatcher stayed responsive.

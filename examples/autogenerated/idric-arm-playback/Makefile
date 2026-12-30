@@ -100,8 +100,24 @@ preview: replay
 ifneq ($(ABI),)
 SO := $(BUILD)/libidricavc.so
 APK := $(BUILD)/Idric-H264-$(ABI).apk
+PLAYER := $(BUILD)/activity.o $(BUILD)/screen.o $(BUILD)/stream.o $(BUILD)/decoder.o
 
-$(SO).unstripped: $(BUILD)/activity.o $(BUILD)/screen.o $(BUILD)/stream.o $(BUILD)/decoder.o
+# Link the same Android objects into the APK and a freestanding test. The
+# latter replaces only the OS facilities the NativeActivity would receive.
+$(BUILD)/activity_checks.s: private C_FLAGS += -ffreestanding -Wno-unused-parameter
+$(BUILD)/test_assets.o: test_assets.S replay
+	"$(ARM_CLANG)" $(ASSEMBLY_FLAGS) '-DCLIP="$(ASSETS)/camera.264"' '-DLEDGER="$(ASSETS)/camera.fnv"' -c "$<" -o "$@"
+
+$(BUILD)/activity-check: $(BUILD)/entry.o $(BUILD)/activity_checks.o $(BUILD)/test_assets.o $(PLAYER)
+	"$(ARM_CLANG)" $(EXEC_FLAGS) $^ "$$($(ANDROID_CC) -print-libgcc-file-name)" -o "$@"
+
+.PHONY: activity-check
+activity-check: $(BUILD)/activity-check
+	$(RUN) "$<" > "$(BUILD)/posted.rgba" 3> "$(BUILD)/result.rgba"
+	cmp "$(BUILD)/arm.rgba" "$(BUILD)/posted.rgba"
+	test "$$(wc -c < "$(BUILD)/result.rgba")" -eq 307200
+
+$(SO).unstripped: $(PLAYER)
 	"$(ANDROID_CC)" -shared -Wl,--no-undefined,-z,max-page-size=16384,-soname,libidricavc.so $^ -landroid -llog -o "$@"
 
 $(SO): $(SO).unstripped
@@ -111,11 +127,14 @@ $(SO): $(SO).unstripped
 	grep -E 'Machine:[[:space:]]+$(ELF_MACHINE)$$' "$(BUILD)/native.txt"
 	grep -F 'ANativeActivity_onCreate' "$(BUILD)/native.txt"
 	grep -F 'decode_picture' "$(BUILD)/native.txt"
+	grep -F 'AInputQueue_attachLooper' "$(BUILD)/native.txt"
+	grep -F 'AInputQueue_finishEvent' "$(BUILD)/native.txt"
+	grep -F 'AInputQueue_detachLooper' "$(BUILD)/native.txt"
 	grep -F 'NEEDED' "$(BUILD)/native.txt"
 	! grep -Ei 'libmediandk|AMediaCodec|libopenh264|libav(codec|format)|libstagefright|dlopen|dlsym' "$(BUILD)/native.txt"
 
-apk: plan $(SO) check replay
-	ANDROID_PACKAGE_ID=org.isomorphisms.androidndk.idricavc ANDROID_VERSION_CODE=1 ANDROID_VERSION_NAME=1-test \
+apk: plan $(SO) check activity-check
+	ANDROID_PACKAGE_ID=org.isomorphisms.androidndk.idricavc ANDROID_VERSION_CODE=2 ANDROID_VERSION_NAME=2-test \
 	  ANDROID_MIN_SDK=33 ANDROID_TARGET_SDK=34 ANDROID_EXPECTED_LABEL="Idric ARM video" \
 	  ANDROID_KEYSTORE="$(ANDROID_TEST_KEYSTORE)" ANDROID_KEYSTORE_TYPE=PKCS12 ANDROID_KEY_ALIAS=wegert-debug \
 	  ANDROID_STORE_PASSWORD=wegert-debug ANDROID_KEY_PASSWORD=wegert-debug \

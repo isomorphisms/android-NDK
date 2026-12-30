@@ -31,14 +31,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: isomorphisms/ai-ci
-          ref: 189aac5f0754187b89174ebf659610c7aae841e1
+          ref: 1231e751431a924376be8873466dd3685ee0f9a5
           path: .ai-ci-ick
           persist-credentials: false
       - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
         with:
           packages: platform-tools
       - run: sdkmanager "platforms;android-34" "build-tools;35.0.0" "ndk;29.0.14206865"
-      - uses: isomorphisms/ai-ci/ick-android@189aac5f0754187b89174ebf659610c7aae841e1
+      - uses: isomorphisms/ai-ci/ick-android@1231e751431a924376be8873466dd3685ee0f9a5
         with:
           abi: ${{ matrix.abi }}
           ndk: ${{ env.ANDROID_HOME }}/ndk/29.0.14206865
