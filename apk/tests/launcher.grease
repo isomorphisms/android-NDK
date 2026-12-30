@@ -1,0 +1,30 @@
+#!/usr/bin/env grease
+set -eu -o pipefail
+if (len(ARGV) !== 4) { echo 'usage: launcher.grease GREASE READER CALLBACK_DIRECTORY OUTPUT_FILE' >&2; exit 2 }
+var grease = ARGV[0]
+var reader = ARGV[1]
+var directory = ARGV[2]
+var output = ARGV[3]
+var scripts = $(dirname "$0")
+var check = "$scripts/../verify-nativeactivity-launcher.grease"
+var approved = $(sha256sum "$reader" | cut -d ' ' -f1)
+var dex = "$directory/classes.dex"
+var launcher = 'org.isomorphisms.NativeViewActivity'
+var work = $(mktemp -d)
+trap --add EXIT { rm -rf -- "$work" }
+proc reject(candidate, name, digest, expected) {
+  if "$grease" "$check" "$reader" "$digest" "$candidate" "$name" > "$work/log" 2>&1 {
+    echo "unexpected acceptance: $expected" >&2
+    exit 1
+  }
+  grep -Fq "$expected" "$work/log"
+}
+"$grease" "$check" "$reader" "$approved" "$dex" "$launcher"
+reject "$dex" org.isomorphisms.NativeClickListener "$approved" 'does not directly extend'
+reject "$dex" org.isomorphisms.Missing "$approved" 'absent from finished DEX'
+reject "$dex" "$launcher" 0000000000000000000000000000000000000000000000000000000000000000 'DEX reader digest changed'
+head -c 112 "$dex" > "$work/truncated.dex"
+reject "$work/truncated.dex" "$launcher" "$approved" 'failed to decode finished DEX'
+cp -- "$reader" "$directory/read-dex"
+printf 'sha256=%s\n' "$approved" >> "$output"
+echo 'PASS NativeActivity launcher, wrong parent, absent launcher, changed reader and truncated DEX'

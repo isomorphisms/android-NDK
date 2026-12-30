@@ -154,10 +154,10 @@ expected_activity=${ANDROID_ACTIVITY_CLASS:-android.app.NativeActivity}
     fail "invalid declared NativeActivity class: $expected_activity"
 if [[ "$expected_activity" != android.app.NativeActivity ]]; then
     [[ -n ${ANDROID_DEX_FILE:-} ]] || fail "a declared NativeActivity subclass requires a direct DEX input"
-    [[ -f ${ANDROID_BAKSMALI_JAR:-} ]] || fail "a declared NativeActivity subclass requires pinned baksmali"
-    oracle_sha=$(sha256sum "$ANDROID_BAKSMALI_JAR" | awk '{print $1}')
-    [[ "$oracle_sha" == 37ae4a41a8886e15c20b8362fa4250f96bbdb55e1a608199ad8b5dff068b588f ]] ||
-        fail "NativeActivity subclass disassembler digest changed"
+    [[ ${ANDROID_DEX_READER:-} == /* && -f "$ANDROID_DEX_READER" && -x "$ANDROID_DEX_READER" ]] ||
+        fail "a declared NativeActivity subclass requires an absolute ANDROID_DEX_READER executable"
+    [[ ${ANDROID_DEX_READER_SHA256:-} =~ ^[0-9a-f]{64}$ ]] ||
+        fail "a declared NativeActivity subclass requires ANDROID_DEX_READER_SHA256"
 fi
 
 for value_name in \
@@ -198,7 +198,12 @@ zip_tool=$(command -v zip)
 packager_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 schema_file="$packager_dir/nativeactivity-receipt-v2.schema.tsv"
 schema_id=android-ndk-nativeactivity-apk-v2
-if [[ -n ${ANDROID_DEX_FILE:-} ]]; then
+if [[ "$expected_activity" != android.app.NativeActivity ]]; then
+    schema_file="$packager_dir/nativeactivity-receipt-v4.schema.tsv"
+    schema_id=android-ndk-nativeactivity-apk-v4
+    launcher_check="$packager_dir/verify-nativeactivity-launcher.grease"
+    launcher_check_sha=$(sha256sum "$launcher_check" | awk '{print $1}')
+elif [[ -n ${ANDROID_DEX_FILE:-} ]]; then
     schema_file="$packager_dir/nativeactivity-receipt-v3.schema.tsv"
     schema_id=android-ndk-nativeactivity-apk-v3
 fi
@@ -445,12 +450,8 @@ if [[ -n ${ANDROID_DEX_FILE:-} ]]; then
 fi
 if [[ "$expected_activity" != android.app.NativeActivity ]]; then
     unzip -p "$signed" classes.dex > "$work/finished-classes.dex"
-    java -jar "$ANDROID_BAKSMALI_JAR" disassemble "$work/finished-classes.dex" -o "$work/class-disassembly"
-    activity_path=${expected_activity//.//}
-    activity_source="$work/class-disassembly/$activity_path.smali"
-    [[ -f "$activity_source" ]] || fail "declared NativeActivity subclass is absent from finished DEX"
-    grep -Fxq '.super Landroid/app/NativeActivity;' "$activity_source" ||
-        fail "declared launcher does not directly extend framework NativeActivity"
+    "$grease_runtime" "$launcher_check" "$ANDROID_DEX_READER" "$ANDROID_DEX_READER_SHA256" \
+        "$work/finished-classes.dex" "$expected_activity"
 fi
 
 apk_sha=$(sha256sum "$signed" | awk '{print $1}')
@@ -505,7 +506,13 @@ material="$work/material.tsv"
     if [[ -n ${ANDROID_DEX_FILE:-} ]]; then
         printf 'launcher_activity\t%s\n' "$observed_activity"
         printf 'dex_sha256\t%s\n' "$observed_dex_sha"
-        printf 'baksmali_sha256\t%s\n' "${oracle_sha:-e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855}"
+        if [[ "$expected_activity" != android.app.NativeActivity ]]; then
+            printf 'dex_reader_sha256\t%s\n' "$ANDROID_DEX_READER_SHA256"
+            printf 'launcher_verifier_sha256\t%s\n' "$launcher_check_sha"
+        else
+            # Preserve the v3 empty-input marker for framework launchers.
+            printf 'baksmali_sha256\t%s\n' e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+        fi
     fi
     printf 'signer_cert_sha256\t%s\n' "$apk_cert"
     printf 'packager_sha256\t%s\n' "$packager_sha"

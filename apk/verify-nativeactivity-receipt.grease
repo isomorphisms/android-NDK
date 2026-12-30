@@ -14,6 +14,8 @@ if (schema_id === 'android-ndk-nativeactivity-apk-v2') {
   setvar schema_file = "$directory/nativeactivity-receipt-v2.schema.tsv"
 } elif (schema_id === 'android-ndk-nativeactivity-apk-v3') {
   setvar schema_file = "$directory/nativeactivity-receipt-v3.schema.tsv"
+} elif (schema_id === 'android-ndk-nativeactivity-apk-v4') {
+  setvar schema_file = "$directory/nativeactivity-receipt-v4.schema.tsv"
 } else { fail "unsupported receipt schema: $schema_id" }
 test -f "$schema_file"
 var work = $(mktemp -d)
@@ -37,7 +39,7 @@ if (declared_material_sha !== material_sha) { fail "material digest does not mat
 var apk_sha = $(digest "$apk")
 var declared_apk_sha = $(value apk_sha256)
 if (declared_apk_sha !== apk_sha) { fail 'APK digest does not match receipt' }
-if (schema_id === 'android-ndk-nativeactivity-apk-v3') {
+if (schema_id === 'android-ndk-nativeactivity-apk-v3' or schema_id === 'android-ndk-nativeactivity-apk-v4') {
   if ! unzip -p "$apk" classes.dex > "$work/classes.dex" { fail 'missing declared DEX payload' }
   var actual_dex_sha = $(digest "$work/classes.dex")
   var declared_dex_sha = $(value dex_sha256)
